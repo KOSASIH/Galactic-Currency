@@ -1,20 +1,29 @@
 {
   "name": "galactic-currency",
-  "version": "3.0.0",
+  "version": "5.0.0",
   "private": true,
   "type": "module",
-  "description": "Universal digital currency API for the galaxy, migrated to Node.js Express",
+  "description": "Galactic-Currency (GCU) — Universal digital currency for the galaxy. Founded by KOSASIH in Cijoho, Kuningan, West Java, Indonesia.",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js",
+    "dev": "tsx watch server.ts",
+    "build": "vite build",
+    "start": "NODE_ENV=production tsx server.ts",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "express": "^5.3.0",
+    "lucide-react": "^1.82.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
   }
 }

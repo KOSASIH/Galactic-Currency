@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 440" width="440" height="440" role="img" aria-label="Galactic-Currency Logo">
+  <defs>
+    <radialGradient id="novaGlow" cx="50%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#FFD700" stop-opacity="0.34" />
+      <stop offset="45%" stop-color="#8B5CF6" stop-opacity="0.16" />
+      <stop offset="80%" stop-color="#00F0FF" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#050505" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="starCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF6B3" />
+      <stop offset="45%" stop-color="#FFD700" />
+      <stop offset="100%" stop-color="#B8860B" />
+    </radialGradient>
+    <linearGradient id="treeEnergy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#00F0FF" />
+      <stop offset="50%" stop-color="#FFD700" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+    <linearGradient id="orbitGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.85" />
+      <stop offset="50%" stop-color="#FFD700" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.85" />
+    </linearGradient>
+  </defs>
+
+  <rect width="440" height="440" rx="24" fill="#050505" />
+  <circle cx="220" cy="144" r="150" fill="url(#novaGlow)" />
+
+  <!-- Distant Stars -->
+  <g fill="#F4F4F6" opacity="0.55">
+    <circle cx="56" cy="52" r="1.4" />
+    <circle cx="384" cy="58" r="1.5" />
+    <circle cx="92" cy="118" r="1.1" />
+    <circle cx="358" cy="112" r="1.2" />
+    <circle cx="48" cy="212" r="1.1" />
+    <circle cx="392" cy="220" r="1.2" />
+    <circle cx="136" cy="36" r="1" />
+    <circle cx="308" cy="40" r="1.2" />
+  </g>
+
+  <!-- Small Crescent Moon on top -->
+  <g transform="translate(220, 32)">
+    <path d="M -9 -11 A 13 13 0 1 0 13 6 A 10 10 0 1 1 -9 -11 Z" fill="#FFD700" />
+  </g>
+
+  <!-- Back half of thin Saturn Orbit Ring -->
+  <ellipse
+    cx="220"
+    cy="138"
+    rx="116"
+    ry="34"
+    transform="rotate(-18 220 138)"
+    fill="none"
+    stroke="url(#orbitGrad)"
+    stroke-width="1.4"
+    stroke-opacity="0.45"
+  />
+
+  <!-- Center Golden 8-Pointed Nova Star (Glowing) -->
+  <g>
+    <polygon
+      points="220,54 236,104 282,76 254,122 304,138 254,154 282,200 236,172 220,222 204,172 158,200 186,154 136,138 186,122 158,76 204,104"
+      fill="url(#starCore)"
+      stroke="#FFD700"
+      stroke-width="1.5"
+      stroke-linejoin="round"
+    />
+    <circle cx="220" cy="138" r="16" fill="#050505" stroke="#00F0FF" stroke-width="1.4" />
+    <circle cx="220" cy="138" r="6" fill="#FFD700" />
+  </g>
+
+  <!-- Front Orbit Ring + 3 Small Orbiting Planets -->
+  <path
+    d="M 111 174 A 116 34 -18 0 0 329 102"
+    fill="none"
+    stroke="url(#orbitGrad)"
+    stroke-width="1.8"
+  />
+  <!-- Planet 1 (Nova Cyan) -->
+  <circle cx="122" cy="166" r="5.5" fill="#00F0FF" stroke="#050505" stroke-width="1.2" />
+  <!-- Planet 2 (Cosmic Purple) -->
+  <circle cx="316" cy="106" r="5" fill="#8B5CF6" stroke="#050505" stroke-width="1.2" />
+  <!-- Planet 3 (Galactic Gold) -->
+  <circle cx="256" cy="158" r="4.2" fill="#FFD700" stroke="#050505" stroke-width="1.2" />
+
+  <!-- Giant Cosmic Tree Below: Branches Up into Stars, Roots Down into Earth with Golden Energy -->
+  <g fill="none" stroke-linecap="round">
+    <!-- Trunk -->
+    <path d="M 220 282 L 220 318" stroke="url(#treeEnergy)" stroke-width="6" />
+    <path d="M 220 282 C 220 258 220 238 220 226" stroke="#FFD700" stroke-width="4.5" />
+
+    <!-- Upper Branches reaching into Stars -->
+    <path d="M 220 264 C 192 246 158 224 126 190" stroke="#00F0FF" stroke-width="2.2" />
+    <path d="M 220 264 C 248 246 282 224 314 190" stroke="#00F0FF" stroke-width="2.2" />
+    <path d="M 182 234 C 156 216 132 206 102 176" stroke="#FFD700" stroke-width="1.6" />
+    <path d="M 258 234 C 284 216 308 206 338 176" stroke="#FFD700" stroke-width="1.6" />
+    <path d="M 220 250 C 198 232 182 222 164 210" stroke="#8B5CF6" stroke-width="1.5" />
+    <path d="M 220 250 C 242 232 258 222 276 210" stroke="#8B5CF6" stroke-width="1.5" />
+
+    <!-- Star nodes on branches -->
+    <circle cx="126" cy="190" r="3" fill="#FFD700" />
+    <circle cx="314" cy="190" r="3" fill="#FFD700" />
+    <circle cx="102" cy="176" r="2.5" fill="#00F0FF" />
+    <circle cx="338" cy="176" r="2.5" fill="#00F0FF" />
+
+    <!-- Earth Horizon -->
+    <line x1="68" y1="306" x2="372" y2="306" stroke="#FFD700" stroke-opacity="0.35" stroke-width="1.2" />
+
+    <!-- Deep Roots with Golden Energy -->
+    <path d="M 220 314 C 204 342 164 364 108 394" stroke="#FFD700" stroke-width="2.4" />
+    <path d="M 220 314 C 236 342 276 364 332 394" stroke="#FFD700" stroke-width="2.4" />
+    <path d="M 220 316 C 208 352 188 382 166 416" stroke="#00F0FF" stroke-width="1.8" />
+    <path d="M 220 316 C 232 352 252 382 274 416" stroke="#00F0FF" stroke-width="1.8" />
+    <path d="M 220 318 C 220 356 220 388 220 422" stroke="#FFD700" stroke-width="2.4" />
+  </g>
+</svg>

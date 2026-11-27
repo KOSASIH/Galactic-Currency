@@ -1,244 +1,223 @@
 <div align="center">
 
-# 🌌 Galactic Currency (GCU)
+<img src="public/logo.svg" width="160" alt="Galactic-Currency Logo" />
 
-### *The Ultimate Universal Digital Currency for the Galaxy*
-### *Powered by Autonomous AGI · Quantum Intelligence · 1000+ Galactic Tokens*
+# Galactic-Currency (GCU)
+
+### *For Every Civilization in the Galaxy*
+### *AetherNova Forge · OmniGenesis AI · Galactic Currency Network*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://python.org)
-[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black.svg)](https://vercel.com)
-[![GitHub Stars](https://img.shields.io/github/stars/KOSASIH/Galactic-Currency?style=social)](https://github.com/KOSASIH/Galactic-Currency/stargazers)
-[![AetherNova Forge](https://img.shields.io/badge/AetherNova-Forge-purple.svg)](https://aethernova.io)
-[![OmniGenesis AI](https://img.shields.io/badge/OmniGenesis-AI-red.svg)](https://omnigenesis.ai)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5+-blue.svg)](https://www.typescriptlang.org/)
+[![Bun](https://img.shields.io/badge/Runtime-Bun%20%2F%20Node.js-black.svg)](https://bun.sh)
+[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black.svg)](https://galactic-currency.vercel.app)
 
-> *"A universal digital currency for the galaxy, enabling seamless and secure transactions across diverse alien civilizations — now powered by Absolute Superintelligence."*
+> *"A universal digital currency for the galaxy, enabling seamless and secure value exchange across civilizations — founded by KOSASIH in Cijoho, Kuningan, West Java, Indonesia."*
 
-**Created by KOSASIH** · **AetherNova Forge** · **OmniGenesis AI**
-
----
+**Created by KOSASIH** · **Cijoho, Kuningan, West Java, Indonesia** · **Live: [galactic-currency.vercel.app](https://galactic-currency.vercel.app)**
 
 </div>
 
-## 🚀 What's New in v3.0 — Absolute Superintelligence Edition
+---
 
-| Module | Capability |
-|--------|-----------|
-| 🧠 **AGI Nexus Engine** | Self-improving autonomous AGI core with recursive self-optimization |
-| ⚛️ **Quantum-AI Bridge** | Quantum entanglement-based transaction verification at light speed |
-| 🌐 **Neural Consensus** | Deep neural network consensus replacing traditional PoW/PoS |
-| 🔮 **Quantum Blockchain** | Post-quantum cryptography blockchain with ZK-STARK proofs |
-| 🪙 **1000 Galactic Currencies** | Full registry of 1,000 unique cross-civilization digital tokens |
-| 🛡️ **Zero-Trust Security** | Homomorphic encryption + multi-party computation for privacy |
-| 🤖 **Autonomous Trading AI** | Self-optimizing cross-galaxy DEX with predictive market intelligence |
-| 🌍 **Multi-Civilization Bridge** | Inter-planetary transaction routing with protocol adapters |
-| 📡 **Telepathic Interface** | Neural-digital interface for thought-based transaction initiation |
-| ⚡ **VoidTime Compute** | Trans-dimensional computation for sub-millisecond finality |
-| 🔬 **NeuroQuantum Entangler** | Quantum entangled keys for unhackable wallets |
-| 🧬 **EtherBio Symbiont** | Biometric-blockchain fusion for living smart contracts |
-| 🪞 **Singularity Mirror** | Predictive AGI for market trajectory simulation |
-| 🌊 **FluxEnergy Harvester** | Zero-point energy mining consensus |
-| 💎 **HoloMemory Crystal** | Holographic distributed ledger storage |
-| 🎯 **PsiWave Predictor** | Precognitive AI transaction routing |
-| 🔗 **MorphicField Chain** | Morphogenetic field-based consensus |
-| 🚀 **OmniParticle Accelerator** | Particle-level transaction parallelism |
-| ♾️ **EternalEcho AGI** | Self-fulfilling prophecy market maker |
+## Core Capabilities (20 Modules)
+
+| # | Module | Capability |
+|---|--------|-----------|
+| 01 | **AGI Nexus Engine** | Self-optimising autonomous AGI core (`consciousnessLevel: 9.9`) |
+| 02 | **Quantum-AI Bridge** | 1,024-qubit entangled keypair generation and verification |
+| 03 | **Neural Consensus** | 12-layer attention consensus across 100M Galactic Citizens without PoW/PoS |
+| 04 | **Quantum Blockchain** | Post-quantum ledger with ZK-STARK proofs and SHA3-512 hashing |
+| 05 | **1,000 Galactic Currencies** | Complete 10-family registry anchored to GCU (Galactic Credit Unit) |
+| 06 | **Zero-Trust Security** | 6-layer AEGIS defense with CRYSTALS-Kyber + CRYSTALS-Dilithium |
+| 07 | **Autonomous Trading AI** | Self-optimising cross-galaxy DEX with predictive market intelligence |
+| 08 | **Multi-Civilization Bridge** | Inter-planetary and village-to-galaxy protocol adapters |
+| 09 | **Telepathic Interface** | Thought-intent transaction routing gated by QALB peace verification |
+| 10 | **VoidTime Compute** | Sub-millisecond finality settlement |
+| 11 | **NeuroQuantum Entangler** | Quantum-entangled wallet identifiers |
+| 12 | **EtherBio Symbiont** | Living smart contracts adapting to ecological and family state |
+| 13 | **Singularity Mirror** | Market trajectory simulation across 1,000 currencies |
+| 14 | **FluxEnergy Harvester** | Clean tower energy & zero-point energy accounting |
+| 15 | **HoloMemory Crystal** | 1,000-year holographic distributed ledger storage |
+| 16 | **PsiWave Predictor** | HYPER Mode precognitive transaction routing |
+| 17 | **MorphicField Chain** | Morphogenetic field consensus across regional mesh nodes |
+| 18 | **OmniParticle Accelerator** | Particle-level parallel transaction throughput |
+| 19 | **EternalEcho AGI** | Self-balancing liquidity for regional & village coins |
+| 20 | **Tani Langit & AKASHA** | 1,000 vertical farm + solar towers (50,000 kg rice, 132,075 kWh) & eternal chronicle |
 
 ---
 
-## 🏗️ Architecture
+## Architecture (TypeScript + Vite + Express + Vercel Serverless)
 
-```
-galactic-currency/
+```text
+Galactic-Currency/
+├── public/
+│   ├── logo.svg                        # New Galactic-Currency Cosmic Emblem + Tree SVG
+│   └── favicon.ico                     # 8-point golden Nova Star favicon
+├── api/
+│   ├── index.ts                        # GET /api platform overview
+│   ├── currencies.ts                   # GET /api/currencies (10 families, 1,000 tokens)
+│   ├── health.ts                       # GET /api/health
+│   ├── agi/status.ts                   # GET /api/agi/status
+│   ├── quantum/status.ts               # GET /api/quantum/status
+│   ├── consensus/status.ts             # GET /api/consensus/status
+│   ├── blockchain/status.ts            # GET /api/blockchain/status
+│   └── market/
+│       ├── forecast.ts                 # GET /api/market/forecast
+│       └── live.ts                     # GET /api/market/live (CoinGecko 5-min cache)
 ├── src/
-│   ├── core/
-│   │   ├── blockchain.py           # Base blockchain engine
-│   │   ├── quantum_blockchain.py   # Post-quantum enhanced blockchain
-│   │   ├── consensus.py            # Base consensus
-│   │   └── transaction.py         # Transaction engine
-│   ├── ai/
-│   │   ├── autonomous_ai.py        # Autonomous AI trading & governance
-│   │   ├── neural_consensus.py     # Deep neural consensus
-│   │   └── quantum_ai_bridge.py    # Quantum-AI integration
+│   ├── App.tsx                         # Main 7-Layer Command Center workspace (EN / ID / SU)
+│   ├── main.tsx                        # React 19 entry point
+│   ├── index.css                       # Tailwind CSS v4 dark theme (#050505)
 │   ├── agi/
-│   │   ├── agi_engine.py           # AGI Nexus core
-│   │   └── superintelligence.py    # Superintelligence coordinator
-│   ├── currencies/
-│   │   ├── galactic_currencies.py  # 1,000 galactic token registry
-│   │   └── currency_manager.py    # Multi-currency management
-│   ├── network/
-│   │   ├── peer_to_peer.py        # P2P network
-│   │   └── rpc.py                 # RPC interface
-│   ├── services/
-│   │   ├── exchange_service.py    # Cross-galaxy DEX
-│   │   └── notification_service.py
-│   ├── wallet/
-│   │   ├── wallet.py              # Quantum-secured wallet
-│   │   └── key_management.py     # Post-quantum key management
-│   └── smart_contracts/
-│       ├── token.sol              # GCU ERC-20 token
-│       ├── governance.sol         # DAO governance
-│       ├── ai_governance.sol      # AI-powered governance
-│       └── multi_currency_exchange.sol
-├── api/                           # Vercel serverless API
-│   └── index.py
-├── docs/                          # Documentation
-├── tests/                         # Test suite
-├── vercel.json                    # Vercel deployment config
-└── requirements.txt
+│   │   └── agi-engine.ts               # TypeScript AGINexus engine
+│   ├── ai/
+│   │   └── quantum-ai-bridge.ts        # TypeScript QuantumAIBridge module
+│   ├── lib/
+│   │   ├── primeApiData.ts             # 1,000-currency 10-family registry & CoinGecko oracle
+│   │   ├── i18n.ts                     # EN | ID | SU translations
+│   │   └── types.ts                    # Shared TypeScript interfaces
+│   └── components/
+│       ├── Logo.tsx                    # New Galactic-Currency Logo + Cosmic Tree SVG
+│       ├── CommandCenter.tsx           # Command Center home dashboard
+│       ├── GenesisIntro.tsx            # Replayable Genesis Intro & role selector
+│       ├── HarmonyRadar.tsx            # 7-axis animated SVG Civilization Harmony Radar
+│       ├── PrimeMoneyView.tsx          # 01. Galactic Money & Galactic Bank
+│       ├── PrimeBrainView.tsx          # 02. Galactic Brain & AGI Nexus
+│       ├── PrimeWorldView.tsx          # 03. Tani Langit Towers & Cijoho 001 Atlas
+│       ├── PrimeHeartView.tsx          # 04. QALB Heart, Curhat & Family Check
+│       ├── PrimeLawView.tsx            # 05. AEGIS 6-Layer Security & WARIS 10Y Lock
+│       ├── PrimeSoulView.tsx           # 06. AKASHA & HoloMemory Crystal
+│       └── PrimeNetworkView.tsx        # 07. P2P Mesh, Satellite & Live API Inspector
+├── server.ts                           # Unified Express + Vite server (port 3000)
+├── package.json
+├── bun.lock
+├── tsconfig.json
+├── vite.config.ts
+└── vercel.json
 ```
 
 ---
 
-## 🪙 1,000 Galactic Currencies
+## 10 Currency Families (1,000 Galactic Currencies)
 
-The registry includes **1,000 unique digital currencies** spanning:
-
-- **Stellar Tokens** (GCU, ARC, NEX, VOID, FLUX...) — Core galaxy tokens
-- **Civilization-Specific Coins** — Unique to each alien civilization
-- **Element Tokens** — Tied to cosmic element markets
-- **Energy Currencies** — Solar, dark matter, antimatter backed
-- **Dimensional Tokens** — Multi-dimensional value stores
-- **Bio-Tokens** — Life-form based currencies
-- **Quantum Coins** — Superposition-based uncertainty currencies
-- **Neural Credits** — Consciousness-backed value tokens
-- **Temporal Coins** — Time-locked value instruments
-- **Void Currencies** — Dark energy anchored instruments
-
-Full registry: [`src/currencies/galactic_currencies.py`](src/currencies/galactic_currencies.py)
+1. **Stellar Tokens** — `GCU`, `ARC`, `NEX`, `VOID`, `FLUX`, `$ANF`, `$OMNI`, `$OGEN`
+2. **Civilization-Specific Coins** — `Koin Cijoho`, `Koin Kuningan`, `Koin Indonesia`, and planetary guild tokens
+3. **Element Tokens** — `EMAS`, `BERAS` (Tani Langit Rice), `AIR`, `TANAH`
+4. **Energy Currencies** — `SOLAR`, `DRK`, `ANT`, `GCU-E`, `ZRO`
+5. **Dimensional Tokens** — `ETH2`, `MRF`, `GALW`, `FOLD`
+6. **Bio-Tokens** — `BIO`, `QALB`, `SYMB`, `LIFE`
+7. **Quantum Coins** — `QBT`, `SNL`, `OMP`, `AEGIS`
+8. **Neural Credits** — `PSI`, `NEU`, `AGIX`, `MIND`
+9. **Temporal Coins** — `WARIS` (10-year time-locked inheritance), `TMP`, `ECH`, `VOIDT`
+10. **Void Currencies** — `OMNI-V`, `AKASHA`, `NULL0`, `ETHER0`
 
 ---
 
-## 🧠 Advanced AI Features
+## TypeScript SDK Usage
 
-### Autonomous AGI Engine
-```python
-from src.agi.agi_engine import AGINexus
+### AGI Nexus Engine
+```ts
+import { AGINexus } from "./src/agi/agi-engine";
 
-agi = AGINexus(consciousness_level=9.9)
-agi.self_optimise(cycles=100)
-forecast = agi.predict_market("GCU", horizon_years=10)
+const agi = new AGINexus({ consciousnessLevel: 9.9 });
+const forecast = await agi.predictMarket("GCU", { horizonYears: 10 });
 ```
 
 ### Quantum-AI Bridge
-```python
-from src.ai.quantum_ai_bridge import QuantumAIBridge
+```ts
+import { QuantumAIBridge } from "./src/ai/quantum-ai-bridge";
 
-bridge = QuantumAIBridge(qubits=1024)
-keypair = bridge.generate_entangled_keypair()
-signature = bridge.sign_transaction(tx_data, keypair)
-```
-
-### Neural Consensus
-```python
-from src.ai.neural_consensus import NeuralConsensusProtocol, Validator
-
-consensus = NeuralConsensusProtocol(attention_layers=12, attention_heads=16)
-result = consensus.run_consensus(block_hash, block_data)
+const bridge = new QuantumAIBridge({ qubits: 1024 });
+const keypair = bridge.generateEntangledKeypair();
 ```
 
 ---
 
-## ⚡ Quick Start
+## Quick Start
 
 ```bash
-# Clone
 git clone https://github.com/KOSASIH/Galactic-Currency.git
 cd Galactic-Currency
+bun install
+bun run dev
+```
 
-# Install
-pip install -r requirements.txt
+Or with npm:
 
-# Launch Quantum Blockchain
-python -m src.core.quantum_blockchain
-
-# Or via Docker
-docker-compose up --build
+```bash
+npm install
+npm run dev
 ```
 
 ---
 
-## 🌐 API Endpoints (Vercel)
+## API Endpoints (Vercel Serverless + Express)
 
 | Endpoint | Description |
 |----------|-------------|
-| `GET /` | Platform overview & endpoint listing |
-| `GET /api/currencies` | List 20 sample galactic currencies |
-| `GET /api/agi/status` | AGI nexus health & consciousness level |
-| `GET /api/quantum/status` | Quantum bridge status |
-| `GET /api/consensus/status` | Neural consensus network status |
-| `GET /api/market/forecast` | AI-powered market forecast |
-| `GET /api/market/live` | **NEW (v3.1)** — Live-anchored prices, real crypto-market-backed |
-| `GET /api/blockchain/status` | Quantum blockchain status |
-| `GET /api/health` | Platform health check |
+| `GET /api` | Platform overview & endpoint listing |
+| `GET /api/currencies` | 10 families & 1,000 Galactic Currencies |
+| `GET /api/agi/status` | AGI Nexus health & consciousness level |
+| `GET /api/quantum/status` | Quantum-AI Bridge status (`1024` qubits) |
+| `GET /api/consensus/status` | Neural Consensus network status |
+| `GET /api/market/forecast` | AGI-powered market forecast |
+| `GET /api/market/live` | Live CoinGecko-anchored prices (5-minute server cache, no API key) |
+| `GET /api/blockchain/status` | Quantum Blockchain status |
+| `GET /api/health` | Full platform health check |
 
----
-
-## 📡 Live Price Oracle (v3.1)
-
-A subset of Galactic Currencies are now price-anchored to real-world crypto
-markets via CoinGecko's public API — the platform's first bridge from pure
-lore-driven pricing to grounded, live market data.
+### Live Price Oracle Anchors (`/api/market/live`)
 
 | Galactic Token | Anchored To | Scale Basis |
-|-----------------|-------------|-------------|
-| GCU (Galactic Credit Unit) | Bitcoin (BTC) | 1 GCU ≈ 1/60,000 BTC |
-| ARC (Arcturian Coin) | Ethereum (ETH) | 1 ARC ≈ 1/40 ETH |
-| NEX (Nexus Token) | Solana (SOL) | 1 NEX ≈ 1/8 SOL |
-| FLUX (Flux Capacitor Token) | BNB | 1 FLUX ≈ 1/4.5 BNB |
-| QBT (Qubit Token) | Cardano (ADA) | Scaled ×1000 |
-| DRK (Dark Matter Coin) | Polkadot (DOT) | Scaled ×1000 |
-| PSI (PsiWave Credit) | Chainlink (LINK) | 1:1 scaled |
-| NEU (Neural Credit) | Avalanche (AVAX) | 1:1 scaled |
-
-```bash
-curl https://galactic-currency.vercel.app/api/market/live
-curl https://galactic-currency.vercel.app/api/market/live?symbol=GCU
-```
-
-Prices refresh from CoinGecko every 5 minutes (server-side cache) — no API
-key required. This lays the groundwork for a future fully real-data-backed
-treasury and liquidity layer.
+|----------------|-------------|-------------|
+| **GCU** (Galactic Credit Unit) | Bitcoin (BTC) | `1 GCU ≈ 1/60,000 BTC` |
+| **ARC** (Arcturian Coin) | Ethereum (ETH) | `1 ARC ≈ 1/40 ETH` |
+| **NEX** (Nexus Token) | Solana (SOL) | `1 NEX ≈ 1/8 SOL` |
+| **FLUX** (Flux Capacitor Token) | BNB | `1 FLUX ≈ 1/4.5 BNB` |
+| **QBT** (Qubit Token) | Cardano (ADA) | `ADA × 1,000` |
+| **DRK** (Dark Matter Coin) | Polkadot (DOT) | `DOT × 1,000` |
+| **PSI** (PsiWave Credit) | Chainlink (LINK) | `LINK 1:1` |
+| **NEU** (Neural Credit) | Avalanche (AVAX) | `AVAX 1:1` |
 
 ---
 
-## 🔐 Security
+## Security (6 AEGIS Layers)
 
-- **Post-Quantum Cryptography**: CRYSTALS-Kyber + CRYSTALS-Dilithium
-- **Homomorphic Encryption**: Private computation on encrypted states
-- **Zero-Knowledge Proofs**: ZK-STARK transaction privacy
-- **Multi-Party Computation**: Threshold signatures across civilizations
-- **Quantum Key Distribution**: Unhackable entangled key exchange
-- **Neural Firewall**: AI-powered anomaly detection
+1. **Post-Quantum Cryptography** — `CRYSTALS-Kyber` + `CRYSTALS-Dilithium`
+2. **Homomorphic Encryption** — Private computation on encrypted states
+3. **Zero-Knowledge Proofs** — `ZK-STARK` transaction privacy
+4. **Multi-Party Computation** — Threshold signatures across civilizations
+5. **Quantum Key Distribution** — Entangled key exchange
+6. **Neural Firewall** — AI-powered anomaly detection
 
 ---
 
-## 🏛️ Tokenomics
+## Tokenomics
 
 | Token | Supply | Utility |
 |-------|--------|---------|
-| **GCU** | 1 Quadrillion | Universal medium of exchange |
-| **$ANF** | 100 Million | AetherNova Forge utility (burn-on-use) |
-| **$OMNI** | Elastic | OmniGenesis governance |
-| **$OGEN** | Elastic | OmniGenesis ecosystem |
+| **GCU** | `1 Quadrillion` | Universal medium of exchange |
+| **$ANF** | `100 Million` | AetherNova Forge utility (burn-on-use) |
+| **$OMNI** | `Elastic` | OmniGenesis governance |
+| **$OGEN** | `Elastic` | OmniGenesis ecosystem |
 
-**Revenue Share**: 20% of innovation royalties → $OMNI/$OGEN holders
+**Revenue Share**: 20% of innovation royalties → `$OMNI` / `$OGEN` holders
 
 ---
 
-## 🗺️ Roadmap
+## Roadmap
 
 | Phase | Timeline | Milestone |
 |-------|----------|-----------|
 | **Ignition** | Q1 2025 ✅ | Base blockchain + 50 AGI agents |
-| **ForgeFire** | Q2 2025 ✅ | 200 AGI agents + Pi Network integration |
-| **NovaBlast** | Q3–Q4 2025 ✅ | 1,000 currencies + $ANF mainnet |
-| **Singularity** | Q1–Q2 2026 🔄 | Full AGI autonomy + Vercel deployment |
-| **EternalForge** | 2026+ 🔮 | Self-forging tech + multiverse expansion |
+| **ForgeFire** | Q2 2025 ✅ | 200 AGI agents + Multi-Civilization GCU integration |
+| **NovaBlast** | Q3-Q4 2025 ✅ | 1,000 currencies + $ANF mainnet |
+| **Singularity** | Q1-Q2 2026 | Full AGI autonomy + Vercel deployment |
+| **EternalForge** | 2026+ | Self-forging tech + multiverse expansion |
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome across all civilizations and dimensions.
 
@@ -250,16 +229,6 @@ git push origin feature/your-cosmic-feature
 
 ---
 
-## 📄 License
+## License
 
-MIT © 2024–2026 [KOSASIH](https://github.com/KOSASIH) · AetherNova Forge · OmniGenesis AI
-
----
-
-<div align="center">
-
-**Built with ♾️ by KOSASIH — For Every Civilization in the Galaxy**
-
-*AetherNova Forge · OmniGenesis AI · Galactic Currency Network*
-
-</div>
+MIT © 2024–2026 [KOSASIH](https://github.com/KOSASIH) · AetherNova Forge · OmniGenesis AI · Galactic Currency Network

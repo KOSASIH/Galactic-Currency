@@ -1,25 +1,13 @@
-# docker-compose.yml
-
-version: '3.8'
-
+# docker-compose.yml — Galactic-Currency (TypeScript / Express / Vite)
 services:
   app:
     build: .
     ports:
-      - "5000:5000"
+      - "3000:3000"
     environment:
-      - FLASK_ENV=development
-      - DATABASE_URL=sqlite:///galactic_currency.db  # Change to your database URL
+      - NODE_ENV=development
+      - PORT=3000
+      - GALACTIC_CHAIN_ID=galactic-mainnet
     volumes:
       - .:/app
-    depends_on:
-      - db
-
-  db:
-    image: postgres:latest
-    environment:
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: galactic_currency_db
-    ports:
-      - "5432:5432"
+      - /app/node_modules

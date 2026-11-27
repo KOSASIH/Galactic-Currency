@@ -1,22 +1,18 @@
-# Dockerfile
+# Dockerfile — Galactic-Currency (Node.js / TypeScript)
+FROM node:22-alpine
 
-# Use the official Python image from the Docker Hub
-FROM python:3.10-slim
-
-# Set the working directory in the container
 WORKDIR /app
 
-# Copy the requirements file into the container
-COPY requirements.txt .
+COPY package.json bun.lock* package-lock.json* ./
+RUN npm install --legacy-peer-deps || npm install
 
-# Install the dependencies
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Copy the rest of the application code into the container
 COPY . .
 
-# Expose the port the app runs on
-EXPOSE 5000
+RUN npm run build
 
-# Command to run the application
-CMD ["python", "app.py"]
+ENV NODE_ENV=production
+ENV PORT=3000
+
+EXPOSE 3000
+
+CMD ["npm", "run", "start"]
