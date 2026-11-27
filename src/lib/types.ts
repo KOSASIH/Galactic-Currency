@@ -38,6 +38,24 @@ export interface LiveAnchoredPrice {
   note?: string;
 }
 
+export interface ForecastHorizonPoint {
+  step: number;
+  year: number;
+  medianGcu: number;
+  lowP10: number;
+  highP90: number;
+}
+
+export interface ArbitrageOpportunity {
+  id: string;
+  route: string;
+  spreadBps: number;
+  estNetGainPct: number;
+  confidencePct: number;
+  latencyMs: number;
+  engine: string;
+}
+
 export interface ChronicleEvent {
   id: string;
   timestamp: string;

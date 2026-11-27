@@ -58,12 +58,15 @@ Galactic-Currency/
 │   ├── index.ts                        # GET /api platform overview
 │   ├── currencies.ts                   # GET /api/currencies (10 families, 1,000 tokens)
 │   ├── health.ts                       # GET /api/health
-│   ├── agi/status.ts                   # GET /api/agi/status
+│   ├── agi/
+│   │   ├── status.ts                   # GET /api/agi/status
+│   │   └── optimise.ts                 # POST /api/agi/optimise
 │   ├── quantum/status.ts               # GET /api/quantum/status
 │   ├── consensus/status.ts             # GET /api/consensus/status
 │   ├── blockchain/status.ts            # GET /api/blockchain/status
 │   └── market/
 │       ├── forecast.ts                 # GET /api/market/forecast
+│       ├── arbitrage.ts                # GET /api/market/arbitrage
 │       └── live.ts                     # GET /api/market/live (CoinGecko 5-min cache)
 ├── src/
 │   ├── App.tsx                         # Main 7-Layer Command Center workspace (EN / ID / SU)
@@ -80,6 +83,8 @@ Galactic-Currency/
 │   └── components/
 │       ├── Logo.tsx                    # New Galactic-Currency Logo + Cosmic Tree SVG
 │       ├── CommandCenter.tsx           # Command Center home dashboard
+│       ├── CommandPalette.tsx          # Global Ctrl/Cmd+K quick navigation & token search
+│       ├── ForecastChart.tsx           # Multi-horizon SVG trajectory & confidence chart
 │       ├── GenesisIntro.tsx            # Replayable Genesis Intro & role selector
 │       ├── HarmonyRadar.tsx            # 7-axis animated SVG Civilization Harmony Radar
 │       ├── PrimeMoneyView.tsx          # 01. Galactic Money & Galactic Bank
@@ -159,10 +164,12 @@ npm run dev
 | `GET /api` | Platform overview & endpoint listing |
 | `GET /api/currencies` | 10 families & 1,000 Galactic Currencies |
 | `GET /api/agi/status` | AGI Nexus health & consciousness level |
-| `GET /api/quantum/status` | Quantum-AI Bridge status (`1024` qubits) |
+| `POST /api/agi/optimise` | Execute AGI recursive self-optimisation cycles |
+| `GET /api/quantum/status` | Quantum-AI Bridge status (`1024` qubits & CHSH parameter) |
 | `GET /api/consensus/status` | Neural Consensus network status |
-| `GET /api/market/forecast` | AGI-powered market forecast |
+| `GET /api/market/forecast` | AGI-powered multi-horizon trajectory & Sharpe forecast |
 | `GET /api/market/live` | Live CoinGecko-anchored prices (5-minute server cache, no API key) |
+| `GET /api/market/arbitrage` | Autonomous Trading AI cross-galaxy spread opportunities |
 | `GET /api/blockchain/status` | Quantum Blockchain status |
 | `GET /api/health` | Full platform health check |
 

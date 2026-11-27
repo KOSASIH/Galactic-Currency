@@ -3,6 +3,7 @@ import path from 'node:path';
 import express, { Request, Response } from 'express';
 import {
   getAgiStatusPayload,
+  getArbitragePayload,
   getBlockchainStatusPayload,
   getConsensusStatusPayload,
   getCurrenciesPayload,
@@ -11,6 +12,7 @@ import {
   getMarketForecastPayload,
   getOverviewPayload,
   getQuantumStatusPayload,
+  runAgiOptimisePayload,
 } from './src/lib/primeApiData.ts';
 
 async function startServer() {
@@ -48,6 +50,10 @@ async function startServer() {
     res.status(result.status).json(result.body);
   });
 
+  app.get('/api/market/arbitrage', async (_req: Request, res: Response) => {
+    res.json(await getArbitragePayload());
+  });
+
   app.get('/api/market/forecast', (req: Request, res: Response) => {
     const symbol = typeof req.query.symbol === 'string' ? req.query.symbol : 'GCU';
     const horizon = typeof req.query.horizon === 'string' ? Number(req.query.horizon) : 10;
@@ -56,6 +62,12 @@ async function startServer() {
 
   app.get('/api/agi/status', (_req: Request, res: Response) => {
     res.json(getAgiStatusPayload());
+  });
+
+  app.all('/api/agi/optimise', (req: Request, res: Response) => {
+    const rawCycles = req.body?.cycles ?? req.query.cycles;
+    const cycles = typeof rawCycles === 'number' || typeof rawCycles === 'string' ? Number(rawCycles) : 100;
+    res.json(runAgiOptimisePayload(cycles));
   });
 
   app.get('/api/quantum/status', (_req: Request, res: Response) => {

@@ -1,5 +1,14 @@
 import crypto from 'node:crypto';
-import type { CurrencyItem, LiveAnchoredPrice } from './types.ts';
+import { AGINexus } from '../agi/agi-engine.ts';
+import { QuantumAIBridge } from '../ai/quantum-ai-bridge.ts';
+import type { CurrencyItem, ForecastHorizonPoint, LiveAnchoredPrice } from './types.ts';
+
+const agiSingleton = new AGINexus({
+  consciousnessLevel: Number(process.env.AGI_CONSCIOUSNESS_LEVEL) || 9.9,
+});
+const quantumSingleton = new QuantumAIBridge({
+  qubits: Number(process.env.QUANTUM_QUBITS) || 1024,
+});
 
 export interface FamilySpec {
   id: number;
@@ -394,10 +403,12 @@ export function getOverviewPayload() {
     endpoints: [
       '/api/currencies',
       '/api/agi/status',
+      '/api/agi/optimise',
       '/api/quantum/status',
       '/api/consensus/status',
       '/api/market/forecast',
       '/api/market/live',
+      '/api/market/arbitrage',
       '/api/blockchain/status',
       '/api/health',
     ],
@@ -457,12 +468,13 @@ export function getAgiStatusPayload() {
     status: 'HYPER_MODE_GOD_LOCK_ACTIVE',
     mode: 'HYPER Mode',
     safeguard: 'God Lock Safeguard Active',
-    consciousness_level: Number(process.env.AGI_CONSCIOUSNESS_LEVEL) || 9.9,
-    intelligence_quotient: 10000.0,
-    knowledge_domains: 10000,
-    version: '5.0.0-eternalforge',
+    consciousness_level: agiSingleton.consciousnessLevel,
+    intelligence_quotient: agiSingleton.iq,
+    knowledge_domains: agiSingleton.knowledgeDomains,
+    attention_efficiency_pct: agiSingleton.attentionEfficiencyPct,
+    version: agiSingleton.version,
     active_goals: 5,
-    self_iterations: 1000000,
+    self_iterations: agiSingleton.iterations,
     modules: [
       'AGI Nexus Engine',
       'Singularity Mirror',
@@ -476,14 +488,33 @@ export function getAgiStatusPayload() {
   };
 }
 
+export function runAgiOptimisePayload(cycles = 100) {
+  const result = agiSingleton.selfOptimise({ cycles });
+  return {
+    project: 'Galactic-Currency',
+    status: 'OPTIMISATION_COMPLETE',
+    consciousness_level: result.consciousnessLevel,
+    intelligence_quotient: result.iq,
+    knowledge_domains: result.knowledgeDomains,
+    self_iterations: result.iterations,
+    cycles_run: result.cyclesRun,
+    attention_efficiency_pct: result.attentionEfficiencyPct,
+    god_lock_verified: result.godLockVerified,
+    optimisation_hash: result.optimisationHash,
+  };
+}
+
 export function getQuantumStatusPayload() {
+  const kp = quantumSingleton.generateEntangledKeypair();
   return {
     status: 'QUANTUM_ENTANGLEMENT_ACTIVE',
-    qubits: Number(process.env.QUANTUM_QUBITS) || 1024,
-    fidelity: 0.9999,
+    qubits: quantumSingleton.qubits,
+    fidelity: quantumSingleton.fidelity,
+    chsh_parameter: kp.chshParameter,
     active_entanglements: 1000000,
     bell_states: ['|Phi+>', '|Phi->', '|Psi+>', '|Psi->'],
-    post_quantum_algo: 'CRYSTALS-Kyber-1024 + CRYSTALS-Dilithium',
+    post_quantum_algo: kp.algorithm,
+    sample_public_id: kp.publicId,
     version: '5.0.0-quantum',
   };
 }
@@ -505,25 +536,76 @@ export function getConsensusStatusPayload() {
 
 export function getMarketForecastPayload(symbol = 'GCU', horizonYears = 10) {
   const sym = symbol.toUpperCase();
+  const safeHorizon = Math.min(50, Math.max(1, Math.round(Number(horizonYears) || 10)));
+  const registryItem = getAll1000Currencies().find((c) => c.symbol.toUpperCase() === sym);
+  const basePrice = registryItem ? Math.max(0.0001, registryItem.priceGcu) : 1.0;
+  const sigma = sym === 'GCU' ? 0.12 : 0.16;
+
   const hourBucket = Math.floor(Date.now() / 1000 / 3600);
-  const digest = crypto.createHash('md5').update(`${sym}:${horizonYears}:${hourBucket}`).digest();
+  const digest = crypto.createHash('sha256').update(`${sym}:${safeHorizon}:${hourBucket}`).digest();
   const u1 = Math.max(digest.readUInt32BE(0) / 0xffffffff, 1e-12);
   const u2 = digest.readUInt32BE(4) / 0xffffffff;
   const z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(6.283185307179586 * u2);
-  const ret = 35 + z0 * 8;
+
+  const driftAnnual = Math.max(0.04, (0.11 + z0 * 0.028) * (agiSingleton.consciousnessLevel / 10));
+  const currentYear = new Date().getFullYear();
+  const trajectory: ForecastHorizonPoint[] = [];
+
+  for (let t = 0; t <= safeHorizon; t++) {
+    const meanFactor = Math.exp(driftAnnual * t);
+    const dispersion = sigma * Math.sqrt(Math.max(0.15, t));
+    trajectory.push({
+      step: t,
+      year: currentYear + t,
+      medianGcu: Number((basePrice * meanFactor).toFixed(4)),
+      lowP10: Number((basePrice * Math.exp(driftAnnual * t - 1.2816 * dispersion)).toFixed(4)),
+      highP90: Number((basePrice * Math.exp(driftAnnual * t + 1.2816 * dispersion)).toFixed(4)),
+    });
+  }
+
+  const terminal = trajectory[trajectory.length - 1];
+  const predictedReturnPct = ((terminal.medianGcu - basePrice) / basePrice) * 100;
+  const annualizedCagrPct = (Math.pow(terminal.medianGcu / basePrice, 1 / safeHorizon) - 1) * 100;
+  const sharpeHarmony = Number(((driftAnnual - 0.02) / sigma).toFixed(2));
 
   return {
     symbol: sym,
-    horizon_years: horizonYears,
-    predicted_return_pct: Number(ret.toFixed(4)),
-    confidence: 0.99,
-    signal: ret > 20 ? 'STRONG_BUY' : ret > 5 ? 'BUY' : 'HOLD',
+    base_price_gcu: basePrice,
+    horizon_years: safeHorizon,
+    predicted_return_pct: Number(predictedReturnPct.toFixed(2)),
+    annualized_cagr_pct: Number(annualizedCagrPct.toFixed(2)),
+    sharpe_harmony: sharpeHarmony,
+    confidence: Number(Math.min(0.995, (agiSingleton.consciousnessLevel / 10) * 0.99).toFixed(4)),
+    signal: annualizedCagrPct >= 11 ? 'STRONG_BUY' : annualizedCagrPct >= 5 ? 'BUY' : 'HOLD',
+    agi_iq: agiSingleton.iq,
     powered_by: 'AGI Nexus v5.0 · Singularity Mirror · PsiWave HYPER',
     key_drivers: [
-      'Multi-civilization Cijoho-to-Galaxy adoption',
+      'Multi-civilization Cijoho-to-Galaxy adoption velocity',
       '1,000 Tani Langit energy-rice productive backing',
-      'Neural Consensus zero-waste finality',
+      'Neural Consensus zero-waste finality (0.8 ms avg)',
+      'Autonomous Trading AI cross-family liquidity balancing',
     ],
+    trajectory,
+    forecast_hash: crypto
+      .createHash('sha256')
+      .update(`${sym}:${predictedReturnPct.toFixed(4)}:${safeHorizon}:${hourBucket}`)
+      .digest('hex')
+      .slice(0, 16)
+      .toUpperCase(),
+  };
+}
+
+export async function getArbitragePayload() {
+  const live = await getLiveMarketPayload();
+  const prices = ('live_anchored_prices' in live.body ? live.body.live_anchored_prices : []) as LiveAnchoredPrice[];
+  const opportunities = agiSingleton.detectCrossArbitrage(prices);
+  return {
+    project: 'Galactic-Currency',
+    engine: 'Autonomous Trading AI + EternalEcho AGI',
+    scanned_pairs: prices.length,
+    opportunities,
+    source: 'source' in live.body ? live.body.source : 'CoinGecko public API',
+    generated_at: new Date().toISOString(),
   };
 }
 
@@ -549,6 +631,7 @@ export function getHealthPayload() {
     founder: 'KOSASIH — Node 001 — Cijoho, Kuningan, West Java, Indonesia',
     status: 'GALACTIC_SYSTEMS_OPERATIONAL',
     agi: 'HYPER_MODE_GOD_LOCK',
+    agi_iq: agiSingleton.iq,
     quantum: 'ENTANGLED_1024_QUBITS',
     consensus: '100M_GALACTIC_CITIZENS_HARMONY',
     blockchain: 'VALID',

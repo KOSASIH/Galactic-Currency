@@ -3,6 +3,9 @@ import { Globe, Sprout, Sun, Zap } from 'lucide-react';
 
 interface PrimeWorldViewProps {
   citizensOnline: number;
+  berasKg: number;
+  solarKwh: number;
+  onHarvestTower: (clusterName: string, berasGain: number, kwhGain: number) => void;
 }
 
 interface TowerNode {
@@ -14,22 +17,30 @@ interface TowerNode {
   towers: number;
   riceKg: number;
   kwh: number;
+  moisturePct: number;
+  solarIrradiancePct: number;
   status: string;
 }
 
 const WORLD_NODES: TowerNode[] = [
-  { id: 'CIJOHO-001', name: 'CIJOHO 001 (Genesis Node)', region: 'Kuningan, West Java, Indonesia', x: 76, y: 58, towers: 108, riceKg: 5400, kwh: 14264, status: 'NODE 001 ACTIVE' },
-  { id: 'NUSANTARA', name: 'Nusantara Agro-Mesh', region: 'Indonesian Archipelago', x: 79, y: 63, towers: 242, riceKg: 12100, kwh: 31962, status: 'SYNCED' },
-  { id: 'TOKYO-ORBIT', name: 'East Asia Vertical Grid', region: 'Pacific Rim', x: 84, y: 38, towers: 180, riceKg: 9000, kwh: 23773, status: 'SYNCED' },
-  { id: 'EURASIA', name: 'Eurasian Hydro-Solar Ring', region: 'Europe & Central Asia', x: 52, y: 32, towers: 190, riceKg: 9500, kwh: 25094, status: 'SYNCED' },
-  { id: 'AFRICA-SAHEL', name: 'Sahel Green Tower Belt', region: 'Africa', x: 53, y: 56, towers: 150, riceKg: 7500, kwh: 19811, status: 'SYNCED' },
-  { id: 'AMERICAS', name: 'Andes-Prairie Solar Spine', region: 'Americas', x: 25, y: 50, towers: 130, riceKg: 6500, kwh: 17171, status: 'SYNCED' },
+  { id: 'CIJOHO-001', name: 'CIJOHO 001 (Genesis Node)', region: 'Kuningan, West Java, Indonesia', x: 76, y: 58, towers: 108, riceKg: 5400, kwh: 14264, moisturePct: 78, solarIrradiancePct: 94, status: 'NODE 001 ACTIVE' },
+  { id: 'NUSANTARA', name: 'Nusantara Agro-Mesh', region: 'Indonesian Archipelago', x: 79, y: 63, towers: 242, riceKg: 12100, kwh: 31962, moisturePct: 81, solarIrradiancePct: 91, status: 'SYNCED' },
+  { id: 'TOKYO-ORBIT', name: 'East Asia Vertical Grid', region: 'Pacific Rim', x: 84, y: 38, towers: 180, riceKg: 9000, kwh: 23773, moisturePct: 74, solarIrradiancePct: 86, status: 'SYNCED' },
+  { id: 'EURASIA', name: 'Eurasian Hydro-Solar Ring', region: 'Europe & Central Asia', x: 52, y: 32, towers: 190, riceKg: 9500, kwh: 25094, moisturePct: 76, solarIrradiancePct: 82, status: 'SYNCED' },
+  { id: 'AFRICA-SAHEL', name: 'Sahel Green Tower Belt', region: 'Africa', x: 53, y: 56, towers: 150, riceKg: 7500, kwh: 19811, moisturePct: 69, solarIrradiancePct: 98, status: 'SYNCED' },
+  { id: 'AMERICAS', name: 'Andes-Prairie Solar Spine', region: 'Americas', x: 25, y: 50, towers: 130, riceKg: 6500, kwh: 17171, moisturePct: 75, solarIrradiancePct: 89, status: 'SYNCED' },
 ];
 
-export const PrimeWorldView: React.FC<PrimeWorldViewProps> = ({ citizensOnline }) => {
+export const PrimeWorldView: React.FC<PrimeWorldViewProps> = ({
+  citizensOnline,
+  berasKg,
+  solarKwh,
+  onHarvestTower,
+}) => {
   const [selectedNode, setSelectedNode] = useState<TowerNode>(WORLD_NODES[0]);
   const [voidTimeLatency, setVoidTimeLatency] = useState<number>(0.42);
   const [particleBurstCount, setParticleBurstCount] = useState<number>(1000000);
+  const [harvestLog, setHarvestLog] = useState<string>('');
 
   const triggerVoidTimeTest = () => {
     const latency = Number((0.18 + Math.random() * 0.45).toFixed(2));
@@ -37,12 +48,21 @@ export const PrimeWorldView: React.FC<PrimeWorldViewProps> = ({ citizensOnline }
     setParticleBurstCount((prev) => prev + 12500);
   };
 
+  const handleHarvestClick = () => {
+    const berasGain = Math.round(selectedNode.towers * 0.5);
+    const kwhGain = Math.round(selectedNode.towers * 1.25);
+    onHarvestTower(selectedNode.name, berasGain, kwhGain);
+    setHarvestLog(
+      `Harvested +${berasGain} kg BERAS & +${kwhGain} kWh SOLAR from ${selectedNode.id} → Credited to Citizen Vault.`
+    );
+  };
+
   return (
     <div className="space-y-6">
       <div className="p-5 sm:p-6 bg-[#0B0C10] border border-[#00E5A0]/30 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <p className="font-mono text-xs text-[#00E5A0]">03 · GALACTIC WORLD — TANI LANGIT + ECOLOGY</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#F4F4F6]">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#F4F4F6] text-balance">
             1,000 Tani Langit Towers · Vertical Farm + Solar + GCU Node
           </h1>
           <p className="text-sm text-[#9CA3AF]">
@@ -72,7 +92,9 @@ export const PrimeWorldView: React.FC<PrimeWorldViewProps> = ({ citizensOnline }
             <span className="font-mono text-xs text-[#9CA3AF]">ELEMENT RICE HARVEST</span>
             <Globe className="w-4 h-4" />
           </div>
-          <p className="font-mono text-3xl font-semibold text-[#FFD700] tabular-nums">50,000 kg</p>
+          <p className="font-mono text-3xl font-semibold text-[#FFD700] tabular-nums">
+            {berasKg.toLocaleString('en-US')} kg
+          </p>
           <p className="text-xs text-[#9CA3AF]">TANI LANGIT Rice = Element Token (BERAS)</p>
         </div>
         <div className="p-5 bg-[#0B0C10] border border-white/10 rounded-xl space-y-1">
@@ -80,7 +102,9 @@ export const PrimeWorldView: React.FC<PrimeWorldViewProps> = ({ citizensOnline }
             <span className="font-mono text-xs text-[#9CA3AF]">SOLAR &amp; HARVESTED POWER</span>
             <Sun className="w-4 h-4" />
           </div>
-          <p className="font-mono text-3xl font-semibold text-[#00F0FF] tabular-nums">132,075 kWh</p>
+          <p className="font-mono text-3xl font-semibold text-[#00F0FF] tabular-nums">
+            {solarKwh.toLocaleString('en-US')} kWh
+          </p>
           <p className="text-xs text-[#9CA3AF]">Backed by FluxEnergy Harvester</p>
         </div>
       </div>
@@ -91,7 +115,7 @@ export const PrimeWorldView: React.FC<PrimeWorldViewProps> = ({ citizensOnline }
             <h2 className="font-display text-lg font-semibold text-[#F4F4F6]">
               CIJOHO 001 → World Mesh &amp; Tower Atlas
             </h2>
-            <span className="font-mono text-xs text-[#00E5A0]">Click any node to inspect</span>
+            <span className="font-mono text-xs text-[#00E5A0]">Click any cluster to inspect &amp; harvest</span>
           </div>
 
           <div className="relative bg-[#050505] border border-white/10 rounded-xl overflow-hidden">
@@ -131,7 +155,7 @@ export const PrimeWorldView: React.FC<PrimeWorldViewProps> = ({ citizensOnline }
                   x2={n.x}
                   y2={n.y}
                   stroke="#00F0FF"
-                  strokeOpacity="0.35"
+                  strokeOpacity="0.4"
                   strokeWidth="0.45"
                   strokeDasharray="1.4 1"
                 />
@@ -145,21 +169,21 @@ export const PrimeWorldView: React.FC<PrimeWorldViewProps> = ({ citizensOnline }
                     <circle
                       cx={node.x}
                       cy={node.y}
-                      r={isSelected ? 3.8 : 2.5}
+                      r={isSelected ? 4.1 : 2.5}
                       fill={isGenesis ? '#FFD700' : '#00E5A0'}
-                      fillOpacity={0.25}
+                      fillOpacity={isSelected ? 0.35 : 0.22}
                     />
                     <circle
                       cx={node.x}
                       cy={node.y}
-                      r={isGenesis ? 1.7 : 1.3}
+                      r={isGenesis ? 1.8 : 1.35}
                       fill={isGenesis ? '#FFD700' : '#00F0FF'}
                       stroke="#050505"
                       strokeWidth="0.4"
                     />
                     <text
                       x={node.x}
-                      y={node.y - 2.8}
+                      y={node.y - 3.1}
                       textAnchor="middle"
                       fill={isGenesis ? '#FFD700' : '#D1D5DB'}
                       fontSize="2.4"
@@ -192,7 +216,25 @@ export const PrimeWorldView: React.FC<PrimeWorldViewProps> = ({ citizensOnline }
                 <span className="text-[#9CA3AF]">Solar Power</span>
                 <span className="text-[#00F0FF] tabular-nums">{selectedNode.kwh.toLocaleString('en-US')} kWh</span>
               </div>
+              <div className="flex justify-between">
+                <span className="text-[#9CA3AF]">Soil Moisture · Irradiance</span>
+                <span className="text-[#00E5A0] tabular-nums">
+                  {selectedNode.moisturePct}% · {selectedNode.solarIrradiancePct}%
+                </span>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={handleHarvestClick}
+              className="w-full px-3 py-2 text-xs font-semibold bg-[#00E5A0] text-[#050505] rounded-lg hover:bg-[#00E5A0]/90 transition-colors"
+            >
+              Harvest &amp; Mint BERAS + SOLAR Tokens
+            </button>
+            {harvestLog && (
+              <p className="p-2.5 bg-[#050505] border border-[#00E5A0]/35 rounded-lg font-mono text-[11px] text-[#00E5A0]">
+                {harvestLog}
+              </p>
+            )}
           </div>
 
           <div className="p-5 bg-[#0B0C10] border border-white/10 rounded-xl space-y-3">

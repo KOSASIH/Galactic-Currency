@@ -1,12 +1,29 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Copy, Landmark, RefreshCw, Search, Send } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  Brain,
+  CheckCircle2,
+  Copy,
+  Download,
+  Landmark,
+  RefreshCw,
+  Search,
+  Send,
+} from 'lucide-react';
 import type { CurrencyItem, LiveAnchoredPrice, ProofReceipt } from '../lib/types.ts';
 
 interface PrimeMoneyViewProps {
   gcuBalance: number;
   galacticScore: number;
+  bankDebt: number;
+  berasKg: number;
+  solarKwh: number;
+  qalbTokens: number;
   onSendGcu: (to: string, amount: number) => ProofReceipt;
   onBorrowGcu: (amount: number) => void;
+  onRepayGcu: (amount: number) => void;
+  onSwapToken: (fromSym: string, toSym: string, amountFrom: number, rate: number) => void;
+  onInspectInBrain: (symbol: string) => void;
   lastReceipt: ProofReceipt | null;
 }
 
@@ -41,11 +58,37 @@ const TOKENOMICS = [
   },
 ];
 
+const SWAP_RATES_GCU: Record<string, number> = {
+  GCU: 1.0,
+  CIJOHO: 3.25,
+  BERAS: 1.45,
+  SOLAR: 0.42,
+  ARC: 42.5,
+  NEX: 17.3,
+  FLUX: 128.9,
+  QBT: 555.0,
+  DRK: 9999.0,
+  PSI: 3.85,
+  NEU: 21.0,
+  EMAS: 2650.0,
+  WARIS: 365.0,
+  QALB: 8.8,
+  ANF: 185.0,
+  OMNI: 420.0,
+};
+
 export const PrimeMoneyView: React.FC<PrimeMoneyViewProps> = ({
   gcuBalance,
   galacticScore,
+  bankDebt,
+  berasKg,
+  solarKwh,
+  qalbTokens,
   onSendGcu,
   onBorrowGcu,
+  onRepayGcu,
+  onSwapToken,
+  onInspectInBrain,
   lastReceipt,
 }) => {
   const [recipient, setRecipient] = useState('Citizen Ahmad · Cijoho 001');
@@ -54,6 +97,12 @@ export const PrimeMoneyView: React.FC<PrimeMoneyViewProps> = ({
 
   const [borrowAmount, setBorrowAmount] = useState('250');
   const [borrowMessage, setBorrowMessage] = useState('');
+
+  // Atomic Multi-Currency Swap state
+  const [swapFrom, setSwapFrom] = useState('GCU');
+  const [swapTo, setSwapTo] = useState('CIJOHO');
+  const [swapAmount, setSwapAmount] = useState('25');
+  const [swapLog, setSwapLog] = useState('');
 
   // Live Price Oracle v3.1 state
   const [oraclePrices, setOraclePrices] = useState<LiveAnchoredPrice[]>([]);
@@ -68,6 +117,7 @@ export const PrimeMoneyView: React.FC<PrimeMoneyViewProps> = ({
   const [filteredTotal, setFilteredTotal] = useState(1000);
   const [offset, setOffset] = useState(0);
   const [loadingCurrencies, setLoadingCurrencies] = useState(true);
+  const [selectedCurrency, setSelectedCurrency] = useState<CurrencyItem | null>(null);
 
   const loadOracle = async () => {
     setOracleLoading(true);
@@ -110,6 +160,21 @@ export const PrimeMoneyView: React.FC<PrimeMoneyViewProps> = ({
     loadCurrencies(selectedFamily, searchQuery, offset);
   }, [selectedFamily, searchQuery, offset]);
 
+  const getRateInGcu = (sym: string): number => {
+    const oracleMatch = oraclePrices.find((p) => p.symbol === sym);
+    if (oracleMatch && oracleMatch.live_price_gcu) return oracleMatch.live_price_gcu;
+    return SWAP_RATES_GCU[sym] ?? 1.0;
+  };
+
+  const fromRate = getRateInGcu(swapFrom);
+  const toRate = getRateInGcu(swapTo);
+  const crossRate = fromRate / Math.max(0.0001, toRate);
+  const numericSwapAmt = Math.max(0, Number(swapAmount) || 0);
+  const estimatedOut = Number((numericSwapAmt * crossRate).toFixed(4));
+
+  const availableCredit = Math.max(0, galacticScore - bankDebt);
+  const utilizationPct = galacticScore > 0 ? Math.min(100, Math.round((bankDebt / galacticScore) * 100)) : 0;
+
   const handleSendSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const amt = Number(sendAmount);
@@ -121,11 +186,28 @@ export const PrimeMoneyView: React.FC<PrimeMoneyViewProps> = ({
   const handleBorrowSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const amt = Number(borrowAmount);
-    const maxCredit = galacticScore;
-    if (!Number.isFinite(amt) || amt <= 0 || amt > maxCredit) return;
+    if (!Number.isFinite(amt) || amt <= 0 || amt > availableCredit) return;
     onBorrowGcu(amt);
     setBorrowMessage(
-      `Disbursed ${amt.toFixed(2)} GCU with ZERO collateral (verified by Galactic Score ${galacticScore.toLocaleString('en-US')}).`
+      `Disbursed ${amt.toFixed(2)} GCU with ZERO collateral (Galactic Score ${galacticScore.toLocaleString('en-US')}).`
+    );
+  };
+
+  const handleRepayClick = () => {
+    if (bankDebt <= 0 || gcuBalance <= 0) return;
+    const repayAmt = Math.min(bankDebt, gcuBalance, Number(borrowAmount) || bankDebt);
+    if (repayAmt <= 0) return;
+    onRepayGcu(repayAmt);
+    setBorrowMessage(`Repaid ${repayAmt.toFixed(2)} GCU to Galactic Bank · Trust Reputation Boosted (+5 Galactic Score).`);
+  };
+
+  const handleSwapSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (swapFrom === swapTo || numericSwapAmt <= 0) return;
+    if (swapFrom === 'GCU' && numericSwapAmt > gcuBalance) return;
+    onSwapToken(swapFrom, swapTo, numericSwapAmt, crossRate);
+    setSwapLog(
+      `Atomic Swap Settled in 0.7 ms: ${numericSwapAmt} ${swapFrom} → ${estimatedOut.toLocaleString('en-US')} ${swapTo} (ZK-STARK Verified)`
     );
   };
 
@@ -136,20 +218,35 @@ export const PrimeMoneyView: React.FC<PrimeMoneyViewProps> = ({
     setCopiedReceipt(true);
   };
 
+  const handleDownloadProof = () => {
+    if (!lastReceipt) return;
+    const blob = new Blob([JSON.stringify(lastReceipt, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gcu-proof-${lastReceipt.txHash.slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const swapSymbols = Array.from(
+    new Set([...Object.keys(SWAP_RATES_GCU), ...oraclePrices.map((p) => p.symbol)])
+  );
+
   return (
     <div className="space-y-6">
       {/* Header Summary */}
       <div className="p-5 sm:p-6 bg-[#0B0C10] border border-white/10 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <p className="font-mono text-xs text-[#FFD700]">01 · GALACTIC MONEY — 1,000+ GALACTIC CURRENCIES</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#F4F4F6]">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#F4F4F6] text-balance">
             10 Families &amp; 1,000+ Galactic Currencies
           </h1>
           <p className="text-sm text-[#9CA3AF]">
             Anchored to GCU · Village Coins · Tani Langit Rice · Live CoinGecko Oracle v3.1 · Galactic Bank
           </p>
         </div>
-        <div className="flex items-center gap-6 shrink-0">
+        <div className="flex flex-wrap items-center gap-5 shrink-0">
           <div>
             <p className="font-mono text-xs text-[#9CA3AF]">YOUR GCU</p>
             <p className="font-mono text-2xl font-semibold text-[#FFD700] tabular-nums">
@@ -163,10 +260,16 @@ export const PrimeMoneyView: React.FC<PrimeMoneyViewProps> = ({
               {galacticScore.toLocaleString('en-US')}
             </p>
           </div>
+          <div className="h-10 w-px bg-white/10 hidden sm:block" />
+          <div className="hidden sm:block font-mono text-xs space-y-0.5 text-[#9CA3AF]">
+            <p className="tabular-nums text-[#00E5A0]">{berasKg.toLocaleString('en-US')} kg BERAS</p>
+            <p className="tabular-nums text-[#00F0FF]">{solarKwh.toLocaleString('en-US')} kWh SOLAR</p>
+            <p className="tabular-nums text-[#FF2D55]">{qalbTokens.toFixed(1)} QALB</p>
+          </div>
         </div>
       </div>
 
-      {/* Send GCU (1 Second + Proof Receipt) & GALACTIC BANK (Zero Collateral) */}
+      {/* Send GCU (1 Second + Proof Receipt) & GALACTIC BANK (Borrow + Repay) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="p-5 bg-[#0B0C10] border border-white/10 rounded-xl space-y-4">
           <div className="flex items-center justify-between">
@@ -204,14 +307,14 @@ export const PrimeMoneyView: React.FC<PrimeMoneyViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setSendAmount('0.1')}
-                  className="px-3 py-2 text-xs font-mono border border-white/15 rounded-lg text-[#D1D5DB] hover:border-[#FFD700]"
+                  className="px-3 py-2 text-xs font-mono border border-white/15 rounded-lg text-[#D1D5DB] hover:border-[#FFD700] whitespace-nowrap"
                 >
                   0.1 GCU
                 </button>
                 <button
                   type="button"
                   onClick={() => setSendAmount('10')}
-                  className="px-3 py-2 text-xs font-mono border border-white/15 rounded-lg text-[#D1D5DB] hover:border-[#FFD700]"
+                  className="px-3 py-2 text-xs font-mono border border-white/15 rounded-lg text-[#D1D5DB] hover:border-[#FFD700] whitespace-nowrap"
                 >
                   10 GCU
                 </button>
@@ -222,28 +325,38 @@ export const PrimeMoneyView: React.FC<PrimeMoneyViewProps> = ({
               className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold bg-[#FFD700] text-[#050505] rounded-lg hover:bg-[#FFD700]/90 transition-colors"
             >
               <Send className="w-4 h-4" />
-              Send GCU Instantly (Simulation)
+              Send GCU Instantly
             </button>
           </form>
 
           {lastReceipt && (
             <div className="p-4 bg-[#050505] border border-[#00E5A0]/40 rounded-xl space-y-2">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#00E5A0]">
                   <CheckCircle2 className="w-4 h-4" />
-                  PROOF RECEIPT · VERIFIED IN {lastReceipt.finalityMs} ms
+                  PROOF RECEIPT · {lastReceipt.finalityMs} ms
                 </span>
-                <button
-                  type="button"
-                  onClick={handleCopyProof}
-                  className="inline-flex items-center gap-1 text-xs font-mono text-[#00F0FF] hover:underline"
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                  {copiedReceipt ? 'Copied' : 'Copy Proof'}
-                </button>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleCopyProof}
+                    className="inline-flex items-center gap-1 text-xs font-mono text-[#00F0FF] hover:underline"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    {copiedReceipt ? 'Copied' : 'Copy'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadProof}
+                    className="inline-flex items-center gap-1 text-xs font-mono text-[#FFD700] hover:underline"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    JSON
+                  </button>
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs font-mono text-[#D1D5DB]">
-                <span>To: {lastReceipt.to}</span>
+                <span className="truncate">To: {lastReceipt.to}</span>
                 <span className="text-right text-[#FFD700] tabular-nums">{lastReceipt.amountGcu} GCU</span>
                 <span className="col-span-2 truncate text-[#9CA3AF]">TX: {lastReceipt.txHash}</span>
                 <span className="col-span-2 truncate text-[#8B5CF6]">ZK: {lastReceipt.zkProof}</span>
@@ -252,7 +365,7 @@ export const PrimeMoneyView: React.FC<PrimeMoneyViewProps> = ({
           )}
         </div>
 
-        {/* GALACTIC BANK (Borrow without collateral) */}
+        {/* GALACTIC BANK (Borrow + Repay without collateral) */}
         <div className="p-5 bg-[#0B0C10] border border-white/10 rounded-xl space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -265,35 +378,56 @@ export const PrimeMoneyView: React.FC<PrimeMoneyViewProps> = ({
           </div>
 
           <p className="text-sm text-[#D1D5DB]">
-            Borrow without property or token collateral — credit limit is unlocked by your{' '}
+            Borrow without property or token collateral — unlocked by your{' '}
             <strong className="text-[#00F0FF] font-mono tabular-nums">
               Galactic Score ({galacticScore.toLocaleString('en-US')})
             </strong>{' '}
-            and AKASHA contribution reputation.
+            and AKASHA contribution history.
           </p>
 
-          <form onSubmit={handleBorrowSubmit} className="space-y-3">
-            <div className="p-3 bg-[#050505] border border-white/10 rounded-lg flex items-center justify-between text-xs font-mono">
+          <div className="p-3 bg-[#050505] border border-white/10 rounded-lg space-y-2 text-xs font-mono">
+            <div className="flex items-center justify-between">
               <span className="text-[#9CA3AF]">AVAILABLE ZERO-COLLATERAL LINE</span>
               <span className="text-[#00E5A0] tabular-nums">
-                {galacticScore.toLocaleString('en-US')} GCU (0% Collateral)
+                {availableCredit.toLocaleString('en-US')} GCU
               </span>
             </div>
+            <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#00F0FF] transition-all"
+                style={{ width: `${utilizationPct}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-[#9CA3AF]">
+              <span className="tabular-nums">Drawn Credit: {bankDebt.toLocaleString('en-US')} GCU</span>
+              <span className="tabular-nums">{utilizationPct}% Utilized</span>
+            </div>
+          </div>
 
-            <div className="flex gap-3">
+          <form onSubmit={handleBorrowSubmit} className="space-y-3">
+            <div className="flex flex-wrap gap-2">
               <input
                 type="number"
                 min="1"
-                max={galacticScore}
+                max={Math.max(1, availableCredit)}
                 value={borrowAmount}
                 onChange={(e) => setBorrowAmount(e.target.value)}
-                className="flex-1 px-3 py-2 bg-[#050505] border border-white/15 rounded-lg text-sm font-mono text-[#00F0FF] tabular-nums focus:outline-none focus:border-[#00F0FF]"
+                className="flex-1 min-w-[120px] px-3 py-2 bg-[#050505] border border-white/15 rounded-lg text-sm font-mono text-[#00F0FF] tabular-nums focus:outline-none focus:border-[#00F0FF]"
               />
               <button
                 type="submit"
-                className="px-4 py-2 text-sm font-semibold bg-[#00F0FF] text-[#050505] rounded-lg hover:bg-[#00F0FF]/90 transition-colors whitespace-nowrap shrink-0"
+                disabled={availableCredit <= 0}
+                className="px-4 py-2 text-sm font-semibold bg-[#00F0FF] text-[#050505] rounded-lg hover:bg-[#00F0FF]/90 transition-colors disabled:opacity-40 whitespace-nowrap shrink-0"
               >
                 Borrow GCU
+              </button>
+              <button
+                type="button"
+                disabled={bankDebt <= 0 || gcuBalance <= 0}
+                onClick={handleRepayClick}
+                className="px-4 py-2 text-sm font-semibold border border-[#00E5A0]/50 text-[#00E5A0] rounded-lg hover:bg-[#00E5A0]/15 transition-colors disabled:opacity-40 whitespace-nowrap shrink-0"
+              >
+                Repay Debt
               </button>
             </div>
           </form>
@@ -304,6 +438,78 @@ export const PrimeMoneyView: React.FC<PrimeMoneyViewProps> = ({
             </p>
           )}
         </div>
+      </div>
+
+      {/* Atomic Multi-Currency Swap across 1,000 Tokens */}
+      <div className="p-5 bg-[#0B0C10] border border-white/10 rounded-xl space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <ArrowLeftRight className="w-5 h-5 text-[#FFD700]" />
+            <h2 className="font-display text-lg font-semibold text-[#F4F4F6]">
+              Atomic Cross-Family Currency Swap (Zero Slippage)
+            </h2>
+          </div>
+          <span className="font-mono text-xs text-[#9CA3AF] tabular-nums">
+            1 {swapFrom} ≈ {crossRate.toFixed(4)} {swapTo}
+          </span>
+        </div>
+
+        <form onSubmit={handleSwapSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div>
+            <label className="block font-mono text-xs text-[#9CA3AF] mb-1">FROM ASSET</label>
+            <select
+              value={swapFrom}
+              onChange={(e) => setSwapFrom(e.target.value)}
+              className="w-full px-3 py-2 bg-[#050505] border border-white/15 rounded-lg text-sm font-mono text-[#FFD700]"
+            >
+              {swapSymbols.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block font-mono text-xs text-[#9CA3AF] mb-1">AMOUNT</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0.01"
+              value={swapAmount}
+              onChange={(e) => setSwapAmount(e.target.value)}
+              className="w-full px-3 py-2 bg-[#050505] border border-white/15 rounded-lg text-sm font-mono text-[#F4F4F6] tabular-nums"
+            />
+          </div>
+          <div>
+            <label className="block font-mono text-xs text-[#9CA3AF] mb-1">TO ASSET</label>
+            <select
+              value={swapTo}
+              onChange={(e) => setSwapTo(e.target.value)}
+              className="w-full px-3 py-2 bg-[#050505] border border-white/15 rounded-lg text-sm font-mono text-[#00F0FF]"
+            >
+              {swapSymbols.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+          <div className="px-3 py-2 bg-[#050505] border border-white/10 rounded-lg">
+            <span className="block font-mono text-[10px] text-[#9CA3AF]">ESTIMATED RECEIVE</span>
+            <span className="font-mono text-sm font-semibold text-[#00E5A0] tabular-nums">
+              {estimatedOut.toLocaleString('en-US', { maximumFractionDigits: 4 })} {swapTo}
+            </span>
+          </div>
+          <button
+            type="submit"
+            disabled={swapFrom === swapTo || numericSwapAmt <= 0 || (swapFrom === 'GCU' && numericSwapAmt > gcuBalance)}
+            className="px-4 py-2.5 text-sm font-semibold bg-[#00E5A0] text-[#050505] rounded-lg hover:bg-[#00E5A0]/90 disabled:opacity-40 whitespace-nowrap"
+          >
+            Execute Atomic Swap
+          </button>
+        </form>
+
+        {swapLog && (
+          <p className="p-3 bg-[#050505] border border-[#00E5A0]/40 rounded-lg text-xs font-mono text-[#00E5A0]">
+            {swapLog}
+          </p>
+        )}
       </div>
 
       {/* Live Price Oracle v3.1 (CoinGecko Public API — 8 Anchored Pairs) */}
@@ -379,7 +585,7 @@ export const PrimeMoneyView: React.FC<PrimeMoneyViewProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-semibold text-[#F4F4F6]">
-              10 Families · 1,000 Galactic Currencies (GET /api/currencies)
+              10 Families · 1,000 Galactic Currencies (Click any row to inspect)
             </h2>
             <p className="text-xs text-[#9CA3AF]">
               Showing {currencies.length} of {filteredTotal.toLocaleString('en-US')} matching currencies
@@ -434,6 +640,40 @@ export const PrimeMoneyView: React.FC<PrimeMoneyViewProps> = ({
           ))}
         </div>
 
+        {selectedCurrency && (
+          <div className="p-4 bg-[#050505] border border-[#00F0FF]/40 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <p className="font-mono text-xs text-[#00F0FF]">
+                TOKEN INSPECTOR · #{selectedCurrency.id} · {selectedCurrency.family}
+              </p>
+              <p className="font-display text-base font-semibold text-[#F4F4F6]">
+                {selectedCurrency.symbol} — {selectedCurrency.name}
+              </p>
+              <p className="text-xs text-[#9CA3AF]">
+                Civilization: {selectedCurrency.civilization} · Backing: {selectedCurrency.backing} · Supply:{' '}
+                <span className="font-mono text-[#D1D5DB]">{selectedCurrency.totalSupply}</span>
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => onInspectInBrain(selectedCurrency.symbol)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-[#8B5CF6] text-white rounded-lg hover:bg-[#8B5CF6]/90 whitespace-nowrap"
+              >
+                <Brain className="w-3.5 h-3.5" />
+                Forecast in AGI Brain
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedCurrency(null)}
+                className="px-3 py-2 text-xs font-mono border border-white/15 rounded-lg text-[#9CA3AF] hover:text-white"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
@@ -462,7 +702,13 @@ export const PrimeMoneyView: React.FC<PrimeMoneyViewProps> = ({
                 </tr>
               ) : (
                 currencies.map((c) => (
-                  <tr key={c.id} className="hover:bg-white/[0.02]">
+                  <tr
+                    key={c.id}
+                    onClick={() => setSelectedCurrency(c)}
+                    className={`cursor-pointer hover:bg-white/[0.04] ${
+                      selectedCurrency?.id === c.id ? 'bg-[#00F0FF]/10' : ''
+                    }`}
+                  >
                     <td className="py-2.5 pr-3 font-mono text-[#9CA3AF] tabular-nums">{c.id}</td>
                     <td className="py-2.5 pr-3 font-mono font-semibold text-[#FFD700]">{c.symbol}</td>
                     <td className="py-2.5 pr-3 text-[#F4F4F6]">{c.name}</td>

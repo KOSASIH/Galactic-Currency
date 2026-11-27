@@ -1,20 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Brain,
   CheckCircle2,
   Coins,
+  Download,
   Globe,
   Heart,
   Home,
   Menu,
   Network,
+  RotateCcw,
   Scale,
+  Search,
   Send,
   Sparkles,
   Upload,
   X,
 } from 'lucide-react';
 import { CommandCenter } from './components/CommandCenter.tsx';
+import { CommandPalette } from './components/CommandPalette.tsx';
 import { GenesisIntro } from './components/GenesisIntro.tsx';
 import { Logo } from './components/Logo.tsx';
 import { PrimeBrainView } from './components/PrimeBrainView.tsx';
@@ -36,6 +40,8 @@ import type {
   WarisLock,
 } from './lib/types.ts';
 
+const STORAGE_KEY = 'gc_civilization_state_v5';
+
 const DEFAULT_HARMONY: HarmonyAxes = {
   economy: 96,
   brain: 98,
@@ -46,23 +52,102 @@ const DEFAULT_HARMONY: HarmonyAxes = {
   network: 93,
 };
 
+const INITIAL_CHRONICLES: ChronicleEvent[] = [
+  {
+    id: 'chr-001',
+    timestamp: 'CHRONICLE 001 · CIJOHO',
+    layer: 'soul',
+    title: 'CHRONICLE 001 — CIJOHO GENESIS',
+    detail:
+      'Citizen Ahmad in Cijoho sent 10 GCU to his mother in 1 second. TANI LANGIT tower harvested. QALB is calm. WARIS is locked. AKASHA is eternal.',
+    hash: '0xGALACTIC9F2B...CIJOHO001',
+    author: 'KOSASIH · Node 001',
+  },
+  {
+    id: 'chr-002',
+    timestamp: 'PHASE 5 · ETERNALFORGE',
+    layer: 'world',
+    title: '1,000 Tani Langit Towers Online',
+    detail: '50,000 kg Element Rice & 132,075 kWh solar generation synced across GCU Mesh.',
+    hash: '0xTANILANGIT88C...1000TW',
+    author: 'Tani Langit Collective',
+  },
+];
+
+const INITIAL_WARIS: WarisLock[] = [
+  {
+    id: 'waris-001',
+    beneficiary: 'Putra/Putri Cijoho Education Trust',
+    amountTemporal: 500,
+    lockYears: 10,
+    unlockDate: '2036-11-27',
+    status: 'LOCKED_10Y',
+    txHash: '0xWARIS10Y...99A4',
+  },
+];
+
+const INITIAL_CURHAT: CurhatEntry[] = [
+  {
+    id: 'curhat-1',
+    timestamp: 'Today · Node 001',
+    ciphertext: 'HE-CKKS[0x7f9a21b4c8e012d9...88c3e1a0f4b2] (Unreadable by design)',
+    moodScore: 3,
+    verifiedHomomorphic: true,
+  },
+];
+
 const ROLES: Role[] = ['Galactic Citizen', 'Founder', 'Builder', 'Guardian'];
 const LANGS: Language[] = ['EN', 'ID', 'SU'];
 
+interface PersistedState {
+  lang?: Language;
+  role?: Role;
+  gcuBalance?: number;
+  galacticScore?: number;
+  bankDebt?: number;
+  heartScore?: number;
+  qalbTokens?: number;
+  berasKg?: number;
+  solarKwh?: number;
+  familySafe?: boolean;
+  harmonyAxes?: HarmonyAxes;
+  chronicles?: ChronicleEvent[];
+  warisLocks?: WarisLock[];
+  curhatList?: CurhatEntry[];
+}
+
+function loadSavedState(): PersistedState {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as PersistedState;
+  } catch {
+    return {};
+  }
+}
+
 export function App() {
-  const [lang, setLang] = useState<Language>('EN');
-  const [role, setRole] = useState<Role>('Founder');
+  const [saved] = useState<PersistedState>(() => loadSavedState());
+
+  const [lang, setLang] = useState<Language>(saved.lang ?? 'EN');
+  const [role, setRole] = useState<Role>(saved.role ?? 'Founder');
   const [activeLayer, setActiveLayer] = useState<LayerId>('command');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [genesisOpen, setGenesisOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [brainTargetSymbol, setBrainTargetSymbol] = useState('GCU');
 
-  // Live Interactive Civilization State
-  const [gcuBalance, setGcuBalance] = useState<number>(10158.3);
-  const [galacticScore, setGalacticScore] = useState<number>(9856);
-  const [heartScore, setHeartScore] = useState<number>(85);
-  const [familySafe, setFamilySafe] = useState<boolean>(true);
+  // Live Persistent Civilization State
+  const [gcuBalance, setGcuBalance] = useState<number>(saved.gcuBalance ?? 10158.3);
+  const [galacticScore, setGalacticScore] = useState<number>(saved.galacticScore ?? 9856);
+  const [bankDebt, setBankDebt] = useState<number>(saved.bankDebt ?? 0);
+  const [heartScore, setHeartScore] = useState<number>(saved.heartScore ?? 85);
+  const [qalbTokens, setQalbTokens] = useState<number>(saved.qalbTokens ?? 12.0);
+  const [berasKg, setBerasKg] = useState<number>(saved.berasKg ?? 50000);
+  const [solarKwh, setSolarKwh] = useState<number>(saved.solarKwh ?? 132075);
+  const [familySafe, setFamilySafe] = useState<boolean>(saved.familySafe ?? true);
   const [citizensOnline, setCitizensOnline] = useState<number>(100003160);
-  const [harmonyAxes, setHarmonyAxes] = useState<HarmonyAxes>(DEFAULT_HARMONY);
+  const [harmonyAxes, setHarmonyAxes] = useState<HarmonyAxes>(saved.harmonyAxes ?? DEFAULT_HARMONY);
 
   const [lastReceipt, setLastReceipt] = useState<ProofReceipt | null>(null);
   const [sendModalOpen, setSendModalOpen] = useState(false);
@@ -73,51 +158,65 @@ export function App() {
   const [pubTitle, setPubTitle] = useState('');
   const [pubDetail, setPubDetail] = useState('');
 
-  const [chronicles, setChronicles] = useState<ChronicleEvent[]>([
-    {
-      id: 'chr-001',
-      timestamp: 'CHRONICLE 001 · CIJOHO',
-      layer: 'soul',
-      title: 'CHRONICLE 001 — CIJOHO GENESIS',
-      detail:
-        'Citizen Ahmad in Cijoho sent 10 GCU to his mother in 1 second. TANI LANGIT tower harvested. QALB is calm. WARIS is locked. AKASHA is eternal.',
-      hash: '0xGALACTIC9F2B...CIJOHO001',
-      author: 'KOSASIH · Node 001',
-    },
-    {
-      id: 'chr-002',
-      timestamp: 'PHASE 5 · ETERNALFORGE',
-      layer: 'world',
-      title: '1,000 Tani Langit Towers Online',
-      detail: '50,000 kg Element Rice & 132,075 kWh solar generation synced across GCU Mesh.',
-      hash: '0xTANILANGIT88C...1000TW',
-      author: 'Tani Langit Collective',
-    },
-  ]);
-
-  const [warisLocks, setWarisLocks] = useState<WarisLock[]>([
-    {
-      id: 'waris-001',
-      beneficiary: 'Putra/Putri Cijoho Education Trust',
-      amountTemporal: 500,
-      lockYears: 10,
-      unlockDate: '2036-11-27',
-      status: 'LOCKED_10Y',
-      txHash: '0xWARIS10Y...99A4',
-    },
-  ]);
-
-  const [curhatList, setCurhatList] = useState<CurhatEntry[]>([
-    {
-      id: 'curhat-1',
-      timestamp: 'Today · Node 001',
-      ciphertext: 'HE-CKKS[0x7f9a21b4c8e012d9...88c3e1a0f4b2] (Unreadable by design)',
-      moodScore: 3,
-      verifiedHomomorphic: true,
-    },
-  ]);
+  const [chronicles, setChronicles] = useState<ChronicleEvent[]>(saved.chronicles ?? INITIAL_CHRONICLES);
+  const [warisLocks, setWarisLocks] = useState<WarisLock[]>(saved.warisLocks ?? INITIAL_WARIS);
+  const [curhatList, setCurhatList] = useState<CurhatEntry[]>(saved.curhatList ?? INITIAL_CURHAT);
 
   const t = TRANSLATIONS[lang];
+
+  // Persist changes locally for instant resume
+  useEffect(() => {
+    try {
+      const payload: PersistedState = {
+        lang,
+        role,
+        gcuBalance,
+        galacticScore,
+        bankDebt,
+        heartScore,
+        qalbTokens,
+        berasKg,
+        solarKwh,
+        familySafe,
+        harmonyAxes,
+        chronicles: chronicles.slice(0, 40),
+        warisLocks: warisLocks.slice(0, 20),
+        curhatList: curhatList.slice(0, 20),
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [
+    lang,
+    role,
+    gcuBalance,
+    galacticScore,
+    bankDebt,
+    heartScore,
+    qalbTokens,
+    berasKg,
+    solarKwh,
+    familySafe,
+    harmonyAxes,
+    chronicles,
+    warisLocks,
+    curhatList,
+  ]);
+
+  // Global Ctrl+K / Cmd+K shortcut for Command Palette
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setPaletteOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -160,6 +259,7 @@ export function App() {
 
   const handleBorrowGcu = (amountGcu: number) => {
     setGcuBalance((prev) => Number((prev + amountGcu).toFixed(2)));
+    setBankDebt((prev) => Number((prev + amountGcu).toFixed(2)));
     setChronicles((prev) => [
       {
         id: `chr-${Date.now()}`,
@@ -169,6 +269,82 @@ export function App() {
         detail: `Approved instantly by Galactic Score (${galacticScore}) without asset collateral.`,
         hash: makeShortHash('0xBANK_'),
         author: 'GALACTIC BANK',
+      },
+      ...prev,
+    ]);
+  };
+
+  const handleRepayGcu = (amountGcu: number) => {
+    setGcuBalance((prev) => Math.max(0, Number((prev - amountGcu).toFixed(2))));
+    setBankDebt((prev) => Math.max(0, Number((prev - amountGcu).toFixed(2))));
+    setGalacticScore((prev) => prev + 5);
+    setChronicles((prev) => [
+      {
+        id: `chr-${Date.now()}`,
+        timestamp: new Date().toLocaleTimeString(),
+        layer: 'money',
+        title: `Galactic Bank Repaid: ${amountGcu} GCU`,
+        detail: `Zero-collateral credit line repaid early · Galactic Score +5.`,
+        hash: makeShortHash('0xREPAY_'),
+        author: `KOSASIH (${role})`,
+      },
+      ...prev,
+    ]);
+  };
+
+  const handleSwapToken = (fromSym: string, toSym: string, amountFrom: number, rate: number) => {
+    const received = Number((amountFrom * rate).toFixed(4));
+    if (fromSym === 'GCU') {
+      setGcuBalance((prev) => Math.max(0, Number((prev - amountFrom).toFixed(2))));
+    } else if (toSym === 'GCU') {
+      setGcuBalance((prev) => Number((prev + received).toFixed(2)));
+    }
+    if (toSym === 'QALB') setQalbTokens((prev) => Number((prev + received).toFixed(2)));
+    setGalacticScore((prev) => prev + 1);
+    setChronicles((prev) => [
+      {
+        id: `chr-${Date.now()}`,
+        timestamp: new Date().toLocaleTimeString(),
+        layer: 'money',
+        title: `Atomic Swap: ${amountFrom} ${fromSym} → ${received} ${toSym}`,
+        detail: `Zero-slippage cross-family settlement executed across Galactic DEX.`,
+        hash: makeShortHash('0xSWAP_'),
+        author: `KOSASIH (${role})`,
+      },
+      ...prev,
+    ]);
+  };
+
+  const handleCaptureArbitrage = (gainGcu: number, route: string) => {
+    setGcuBalance((prev) => Number((prev + gainGcu).toFixed(2)));
+    setGalacticScore((prev) => prev + 3);
+    setChronicles((prev) => [
+      {
+        id: `chr-${Date.now()}`,
+        timestamp: new Date().toLocaleTimeString(),
+        layer: 'brain',
+        title: `Autonomous Trading AI: +${gainGcu} GCU (${route})`,
+        detail: `PsiWave + EternalEcho Liquidity Mesh captured spread in <0.8 ms.`,
+        hash: makeShortHash('0xARB_'),
+        author: 'AGI Nexus Trading AI',
+      },
+      ...prev,
+    ]);
+  };
+
+  const handleHarvestTower = (clusterName: string, berasGain: number, kwhGain: number) => {
+    setBerasKg((prev) => prev + berasGain);
+    setSolarKwh((prev) => prev + kwhGain);
+    setGalacticScore((prev) => prev + 4);
+    setChronicles((prev) => [
+      {
+        id: `chr-${Date.now()}`,
+        timestamp: new Date().toLocaleTimeString(),
+        layer: 'world',
+        title: `Tani Langit Harvest (${clusterName})`,
+        detail: `Minted +${berasGain} kg BERAS Element Rice & +${kwhGain} kWh SOLAR credit.`,
+        hash: makeShortHash('0xHARVEST_'),
+        author: 'Tani Langit Node',
       },
       ...prev,
     ]);
@@ -190,13 +366,50 @@ export function App() {
     setHeartScore((prev) => Math.min(100, prev + 2));
   };
 
-  const handleCreateWarisLock = (beneficiary: string, amountTemporal: number) => {
-    const unlockYear = new Date().getFullYear() + 10;
+  const handleHeartCheck = useCallback((delta: number) => {
+    setHeartScore((prev) => Math.min(100, prev + delta));
+  }, []);
+
+  const handleConvertHeartToQalb = () => {
+    setQalbTokens((prev) => Number((prev + 2).toFixed(1)));
+    setGalacticScore((prev) => prev + 2);
+    setChronicles((prev) => [
+      {
+        id: `chr-${Date.now()}`,
+        timestamp: new Date().toLocaleTimeString(),
+        layer: 'heart',
+        title: `QALB Bio-Token Mint (+2.0 QALB)`,
+        detail: `Converted verified calm heart resonance (${heartScore}/100) into Bio-Token value.`,
+        hash: makeShortHash('0xQALB_'),
+        author: `QALB Sanctuary`,
+      },
+      ...prev,
+    ]);
+  };
+
+  const handleExecuteTelepathicIntent = (intentText: string) => {
+    handleSendGcu('Citizen Mother · Cijoho 001', 0.1);
+    setChronicles((prev) => [
+      {
+        id: `chr-${Date.now()}`,
+        timestamp: new Date().toLocaleTimeString(),
+        layer: 'heart',
+        title: `Telepathic Intent Fulfilled (QALB Gate ${heartScore}/100)`,
+        detail: intentText,
+        hash: makeShortHash('0xINTENT_'),
+        author: `KOSASIH (${role})`,
+      },
+      ...prev,
+    ]);
+  };
+
+  const handleCreateWarisLock = (beneficiary: string, amountTemporal: number, lockYears = 10) => {
+    const unlockYear = new Date().getFullYear() + lockYears;
     const newLock: WarisLock = {
       id: `waris-${Date.now()}`,
       beneficiary,
       amountTemporal,
-      lockYears: 10,
+      lockYears,
       unlockDate: `${unlockYear}-11-27`,
       status: 'LOCKED_10Y',
       txHash: makeShortHash('0xWARIS_'),
@@ -208,7 +421,7 @@ export function App() {
         id: `chr-${Date.now()}`,
         timestamp: new Date().toLocaleTimeString(),
         layer: 'law',
-        title: `WARIS 10-Year Lock Created (${amountTemporal} WARIS)`,
+        title: `WARIS ${lockYears}-Year Lock Created (${amountTemporal} WARIS)`,
         detail: `Protected for ${beneficiary} until ${newLock.unlockDate} under AEGIS 6-Layer security.`,
         hash: newLock.txHash,
         author: `KOSASIH (${role})`,
@@ -231,6 +444,51 @@ export function App() {
       },
       ...prev,
     ]);
+  };
+
+  const handleExportSnapshot = () => {
+    const snapshot = {
+      project: 'Galactic-Currency (GCU)',
+      exportedAt: new Date().toISOString(),
+      role,
+      lang,
+      gcuBalance,
+      galacticScore,
+      bankDebt,
+      heartScore,
+      qalbTokens,
+      berasKg,
+      solarKwh,
+      harmonyAxes,
+      warisLocks,
+      chronicles,
+    };
+    const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `galactic-currency-snapshot-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleResetGenesis = () => {
+    window.localStorage.removeItem(STORAGE_KEY);
+    setLang('EN');
+    setRole('Founder');
+    setGcuBalance(10158.3);
+    setGalacticScore(9856);
+    setBankDebt(0);
+    setHeartScore(85);
+    setQalbTokens(12.0);
+    setBerasKg(50000);
+    setSolarKwh(132075);
+    setFamilySafe(true);
+    setHarmonyAxes(DEFAULT_HARMONY);
+    setChronicles(INITIAL_CHRONICLES);
+    setWarisLocks(INITIAL_WARIS);
+    setCurhatList(INITIAL_CURHAT);
+    setLastReceipt(null);
   };
 
   const navItems: Array<{ id: LayerId; icon: React.ReactNode; color: string }> = [
@@ -317,6 +575,15 @@ export function App() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open Command Palette"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-mono bg-[#0B0C10] text-[#9CA3AF] border border-white/15 rounded-lg hover:text-[#00F0FF] hover:border-[#00F0FF]/50 transition-colors whitespace-nowrap shrink-0"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span>Ctrl+K</span>
+            </button>
             <button
               type="button"
               onClick={() => setSendModalOpen(true)}
@@ -444,21 +711,46 @@ export function App() {
             <PrimeMoneyView
               gcuBalance={gcuBalance}
               galacticScore={galacticScore}
+              bankDebt={bankDebt}
+              berasKg={berasKg}
+              solarKwh={solarKwh}
+              qalbTokens={qalbTokens}
               onSendGcu={handleSendGcu}
               onBorrowGcu={handleBorrowGcu}
+              onRepayGcu={handleRepayGcu}
+              onSwapToken={handleSwapToken}
+              onInspectInBrain={(sym) => {
+                setBrainTargetSymbol(sym);
+                selectLayer('brain');
+              }}
               lastReceipt={lastReceipt}
             />
           )}
-          {activeLayer === 'brain' && <PrimeBrainView />}
-          {activeLayer === 'world' && <PrimeWorldView citizensOnline={citizensOnline} />}
+          {activeLayer === 'brain' && (
+            <PrimeBrainView
+              initialForecastSymbol={brainTargetSymbol}
+              onCaptureArbitrage={handleCaptureArbitrage}
+            />
+          )}
+          {activeLayer === 'world' && (
+            <PrimeWorldView
+              citizensOnline={citizensOnline}
+              berasKg={berasKg}
+              solarKwh={solarKwh}
+              onHarvestTower={handleHarvestTower}
+            />
+          )}
           {activeLayer === 'heart' && (
             <PrimeHeartView
               heartScore={heartScore}
+              qalbTokens={qalbTokens}
               familySafe={familySafe}
               curhatList={curhatList}
               onAddCurhat={handleAddCurhat}
-              onHeartCheck={(delta) => setHeartScore((p) => Math.min(100, p + delta))}
+              onHeartCheck={handleHeartCheck}
               onToggleFamilySafe={() => setFamilySafe(true)}
+              onConvertHeartToQalb={handleConvertHeartToQalb}
+              onExecuteTelepathicIntent={handleExecuteTelepathicIntent}
             />
           )}
           {activeLayer === 'law' && (
@@ -476,6 +768,7 @@ export function App() {
               t={t}
               harmonyAxes={harmonyAxes}
               onUpdateAxis={(k, v) => setHarmonyAxes((prev) => ({ ...prev, [k]: v }))}
+              onApplyHarmonyPreset={(axes) => setHarmonyAxes(axes)}
               onResetHarmony={() => setHarmonyAxes(DEFAULT_HARMONY)}
             />
           )}
@@ -495,11 +788,15 @@ export function App() {
             </div>
             <div className="pt-2 border-t border-white/10">
               <span className="text-[#9CA3AF] block">TANI LANGIT TOWERS</span>
-              <span className="text-sm text-[#00E5A0] tabular-nums">1,000 · 50t Rice · 132,075 kWh</span>
+              <span className="text-sm text-[#00E5A0] tabular-nums">
+                1,000 · {(berasKg / 1000).toFixed(1)}t Rice · {solarKwh.toLocaleString('en-US')} kWh
+              </span>
             </div>
             <div className="pt-2 border-t border-white/10">
-              <span className="text-[#9CA3AF] block">WORLD HEART SCORE</span>
-              <span className="text-sm text-[#FF2D55] tabular-nums">88 / 100 · Peaceful</span>
+              <span className="text-[#9CA3AF] block">QALB HEART SCORE</span>
+              <span className="text-sm text-[#FF2D55] tabular-nums">
+                {heartScore} / 100 · {qalbTokens.toFixed(1)} QALB
+              </span>
             </div>
             <div className="pt-2 border-t border-white/10">
               <span className="text-[#9CA3AF] block">GALACTIC BRAIN</span>
@@ -527,6 +824,26 @@ export function App() {
                 </div>
               ))}
             </div>
+          </div>
+
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handleExportSnapshot}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-[11px] font-mono bg-[#0B0C10] border border-white/10 rounded-lg text-[#00F0FF] hover:border-[#00F0FF]/50"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export JSON
+            </button>
+            <button
+              type="button"
+              onClick={handleResetGenesis}
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-2 text-[11px] font-mono bg-[#0B0C10] border border-white/10 rounded-lg text-[#9CA3AF] hover:text-[#FF2D55] hover:border-[#FF2D55]/40"
+              title="Reset local state to Genesis baseline"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset
+            </button>
           </div>
         </aside>
       </div>
@@ -666,6 +983,16 @@ export function App() {
           </div>
         </div>
       )}
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        t={t}
+        onSelectLayer={selectLayer}
+        onSelectLang={setLang}
+        onOpenSendGcu={() => setSendModalOpen(true)}
+        onReplayGenesis={() => setGenesisOpen(true)}
+      />
 
       <GenesisIntro
         open={genesisOpen}

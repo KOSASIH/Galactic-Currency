@@ -8,6 +8,7 @@ interface PrimeNetworkViewProps {
   t: TranslationBundle;
   harmonyAxes: HarmonyAxes;
   onUpdateAxis: (key: keyof HarmonyAxes, value: number) => void;
+  onApplyHarmonyPreset: (axes: HarmonyAxes) => void;
   onResetHarmony: () => void;
 }
 
@@ -15,19 +16,37 @@ const API_ENDPOINTS = [
   '/api',
   '/api/currencies',
   '/api/agi/status',
+  '/api/agi/optimise',
   '/api/quantum/status',
   '/api/consensus/status',
   '/api/market/forecast?symbol=GCU',
   '/api/market/live',
   '/api/market/live?symbol=GCU',
+  '/api/market/arbitrage',
   '/api/blockchain/status',
   '/api/health',
+];
+
+const HARMONY_PRESETS: Array<{ name: string; axes: HarmonyAxes }> = [
+  {
+    name: 'Nominal 94.2%',
+    axes: { economy: 96, brain: 98, ecology: 94, heart: 88, law: 97, soul: 93, network: 93 },
+  },
+  {
+    name: 'Solar Surge',
+    axes: { economy: 99, brain: 96, ecology: 100, heart: 92, law: 95, soul: 96, network: 98 },
+  },
+  {
+    name: 'Stress Drill (<60%)',
+    axes: { economy: 84, brain: 91, ecology: 52, heart: 68, law: 95, soul: 82, network: 56 },
+  },
 ];
 
 export const PrimeNetworkView: React.FC<PrimeNetworkViewProps> = ({
   t,
   harmonyAxes,
   onUpdateAxis,
+  onApplyHarmonyPreset,
   onResetHarmony,
 }) => {
   const [selectedEndpoint, setSelectedEndpoint] = useState('/api/health');
@@ -60,7 +79,7 @@ export const PrimeNetworkView: React.FC<PrimeNetworkViewProps> = ({
       <div className="p-5 sm:p-6 bg-[#0B0C10] border border-[#00F0FF]/35 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <p className="font-mono text-xs text-[#00F0FF]">07 · GALACTIC NETWORK — MESH + SATELLITE + MULTIVERSE</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#F4F4F6]">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#F4F4F6] text-balance">
             P2P · RPC · NeuroQuantum Entangler · Civilization Harmony Radar
           </h1>
           <p className="text-sm text-[#9CA3AF]">
@@ -79,18 +98,30 @@ export const PrimeNetworkView: React.FC<PrimeNetworkViewProps> = ({
             <h2 className="font-display text-lg font-semibold text-[#F4F4F6]">
               {t.liveCards.harmonyRadar} (7-Axis Interactive Monitor)
             </h2>
-            <button
-              type="button"
-              onClick={onResetHarmony}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono border border-white/15 rounded-lg text-[#D1D5DB] hover:border-[#00F0FF]"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Restore 94.2% Nominal
-            </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {HARMONY_PRESETS.map((p) => (
+                <button
+                  key={p.name}
+                  type="button"
+                  onClick={() => onApplyHarmonyPreset(p.axes)}
+                  className="px-2.5 py-1 text-[11px] font-mono border border-white/15 rounded-md text-[#D1D5DB] hover:border-[#00F0FF]"
+                >
+                  {p.name}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={onResetHarmony}
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-mono border border-white/15 rounded-md text-[#00E5A0] hover:border-[#00E5A0]"
+              >
+                <RotateCcw className="w-3 h-3" />
+                Reset
+              </button>
+            </div>
           </div>
 
           <p className="text-xs text-[#9CA3AF]">
-            All 7 Galactic Layers must stay balanced. Drop any axis below 60% to observe the Harmony Radar alert transition to red.
+            All 7 Galactic Layers must stay balanced. Drop any axis below 60% or click Stress Drill to observe the Harmony Radar alert transition to red.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
