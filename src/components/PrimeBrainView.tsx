@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Brain, Cpu, KeyRound, Network, ShieldAlert, TrendingUp, Zap } from 'lucide-react';
+import { Brain, CheckCircle2, Cpu, KeyRound, Network, ShieldAlert, TrendingUp, Zap } from 'lucide-react';
 import { ForecastChart } from './ForecastChart.tsx';
 import type { ArbitrageOpportunity, ForecastHorizonPoint } from '../lib/types.ts';
 
@@ -25,6 +25,23 @@ interface PrimeBrainViewProps {
 
 const PRESET_SYMBOLS = ['GCU', 'ARC', 'CIJOHO', 'BERAS', 'WARIS', 'QBT'];
 
+interface ConsensusCluster {
+  cluster: string;
+  weightPct: number;
+  attentionConfidence: number;
+  latencyMs: number;
+  vote: 'AGREE';
+}
+
+const CONSENSUS_CLUSTERS: ConsensusCluster[] = [
+  { cluster: 'Cijoho 001 (Genesis)', weightPct: 22.4, attentionConfidence: 99.98, latencyMs: 0.41, vote: 'AGREE' },
+  { cluster: 'Nusantara Archipelago', weightPct: 24.8, attentionConfidence: 99.95, latencyMs: 0.58, vote: 'AGREE' },
+  { cluster: 'Arcturian Guild', weightPct: 16.5, attentionConfidence: 99.94, latencyMs: 0.72, vote: 'AGREE' },
+  { cluster: 'Pleiadian Mesh', weightPct: 14.2, attentionConfidence: 99.92, latencyMs: 0.79, vote: 'AGREE' },
+  { cluster: 'Andromedan Ring', weightPct: 12.1, attentionConfidence: 99.91, latencyMs: 0.84, vote: 'AGREE' },
+  { cluster: 'Lyran Harmonic', weightPct: 10.0, attentionConfidence: 99.96, latencyMs: 0.65, vote: 'AGREE' },
+];
+
 export const PrimeBrainView: React.FC<PrimeBrainViewProps> = ({
   initialForecastSymbol = 'GCU',
   onCaptureArbitrage,
@@ -46,6 +63,8 @@ export const PrimeBrainView: React.FC<PrimeBrainViewProps> = ({
   const [entangledKey, setEntangledKey] = useState<string | null>(null);
   const [arbitrageOps, setArbitrageOps] = useState<ArbitrageOpportunity[]>([]);
   const [arbExecutedMsg, setArbExecutedMsg] = useState<string>('');
+  const [consensusRound, setConsensusRound] = useState(1004218);
+  const [consensusRoundMs, setConsensusRoundMs] = useState(0.76);
   const [psiPreview, setPsiPreview] = useState<string>(
     'PsiWave HYPER predicted next village remittance: Cijoho 001 → Bandung · 0.8 ms finality · 99.94% confidence'
   );
@@ -134,6 +153,11 @@ export const PrimeBrainView: React.FC<PrimeBrainViewProps> = ({
       'Autonomous DEX Spread Rebalance · ARC ↔ GCU ↔ BERAS · 0.48 ms',
     ];
     setPsiPreview(routes[Math.floor(Math.random() * routes.length)]);
+  };
+
+  const runConsensusRound = () => {
+    setConsensusRound((r) => r + 1);
+    setConsensusRoundMs(Number((0.48 + Math.random() * 0.34).toFixed(2)));
   };
 
   const handleCaptureArbitrage = (op: ArbitrageOpportunity) => {
@@ -370,6 +394,46 @@ export const PrimeBrainView: React.FC<PrimeBrainViewProps> = ({
               </p>
             )}
           </div>
+        </div>
+      </div>
+
+      {/* 12-Layer Neural Consensus & MorphicField Chain Round Visualizer */}
+      <div className="p-5 bg-[#0B0C10] border border-white/10 rounded-xl space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-[#F4F4F6]">
+              12-Layer Neural Consensus &amp; MorphicField Round #{consensusRound.toLocaleString('en-US')}
+            </h2>
+            <p className="text-xs text-[#9CA3AF] font-mono tabular-nums">
+              16 Attention Heads · Quorum Threshold 67.0% · Reached 100.0% agreement in {consensusRoundMs} ms (0.000 kWh waste)
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={runConsensusRound}
+            className="px-3 py-1.5 text-xs font-mono bg-[#00E5A0]/15 border border-[#00E5A0]/50 text-[#00E5A0] rounded-lg hover:bg-[#00E5A0]/25 whitespace-nowrap"
+          >
+            Execute Consensus Round
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 font-mono text-xs">
+          {CONSENSUS_CLUSTERS.map((cl) => (
+            <div key={cl.cluster} className="p-3 bg-[#050505] border border-white/10 rounded-lg space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[#F4F4F6] font-sans font-medium">{cl.cluster}</span>
+                <span className="inline-flex items-center gap-1 text-[#00E5A0]">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  {cl.vote}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-[#9CA3AF] tabular-nums">
+                <span>Weight {cl.weightPct}%</span>
+                <span>Attention {cl.attentionConfidence}%</span>
+                <span className="text-[#00F0FF]">{cl.latencyMs} ms</span>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 

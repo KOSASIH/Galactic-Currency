@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { AGINexus } from '../agi/agi-engine.ts';
 import { QuantumAIBridge } from '../ai/quantum-ai-bridge.ts';
-import type { CurrencyItem, ForecastHorizonPoint, LiveAnchoredPrice } from './types.ts';
+import type { ChronicleEvent, CurrencyItem, ForecastHorizonPoint, LiveAnchoredPrice } from './types.ts';
 
 const agiSingleton = new AGINexus({
   consciousnessLevel: Number(process.env.AGI_CONSCIOUSNESS_LEVEL) || 9.9,
@@ -9,6 +9,39 @@ const agiSingleton = new AGINexus({
 const quantumSingleton = new QuantumAIBridge({
   qubits: Number(process.env.QUANTUM_QUBITS) || 1024,
 });
+
+const serverChronicles: ChronicleEvent[] = [
+  {
+    id: 'chr-001',
+    timestamp: 'CHRONICLE 001 · CIJOHO',
+    layer: 'soul',
+    title: 'CHRONICLE 001 — CIJOHO GENESIS',
+    detail:
+      'Citizen Ahmad in Cijoho sent 10 GCU to his mother in 1 second. TANI LANGIT tower harvested. QALB is calm. WARIS is locked. AKASHA is eternal.',
+    hash: '0xGALACTIC9F2B...CIJOHO001',
+    author: 'KOSASIH · Node 001',
+  },
+  {
+    id: 'chr-002',
+    timestamp: 'PHASE 5 · ETERNALFORGE',
+    layer: 'world',
+    title: '1,000 Tani Langit Towers Online',
+    detail: '50,000 kg Element Rice & 132,075 kWh solar generation synced across GCU Mesh.',
+    hash: '0xTANILANGIT88C...1000TW',
+    author: 'Tani Langit Collective',
+  },
+];
+
+const verifiedProofRegistry = new Map<
+  string,
+  {
+    payload: string;
+    commitment: string;
+    merkleRoot: string;
+    starkProof: string;
+    issuedAt: string;
+  }
+>();
 
 export interface FamilySpec {
   id: number;
@@ -374,11 +407,20 @@ export async function getLiveMarketPayload(symbol?: string) {
     .map((s) => buildAnchored(s))
     .filter((x): x is LiveAnchoredPrice => x !== null);
 
+  const gcuEntry = all.find((x) => x.symbol === 'GCU');
+  const gcuUsdApprox = gcuEntry?.anchor_usd_price
+    ? Number((gcuEntry.anchor_usd_price / 60000).toFixed(4))
+    : 1.54;
+
   return {
     status: 200,
     body: {
       live_anchored_prices: all,
       count: all.length,
+      fx_reference: {
+        gcu_usd_anchor: gcuUsdApprox,
+        usd_idr_reference: 15850,
+      },
       source: oracleCache.usingFallback
         ? 'CoinGecko offline snapshot fallback (5m cache)'
         : 'CoinGecko public API (no API key)',
@@ -405,11 +447,15 @@ export function getOverviewPayload() {
       '/api/agi/status',
       '/api/agi/optimise',
       '/api/quantum/status',
+      '/api/quantum/verify',
       '/api/consensus/status',
       '/api/market/forecast',
       '/api/market/live',
       '/api/market/arbitrage',
       '/api/blockchain/status',
+      '/api/tx/send',
+      '/api/aegis/audit',
+      '/api/chronicles',
       '/api/health',
     ],
   };
@@ -640,7 +686,123 @@ export function getHealthPayload() {
     world_heart_score: 88,
     harmony_radar_pct: 94.2,
     currencies_registered: 1000,
+    chronicles_recorded: serverChronicles.length,
     timestamp: Date.now() / 1000,
     uptime: 'ETERNAL',
   };
+}
+
+export function executeTxSendPayload(input: { from?: string; to?: string; amountGcu?: number }) {
+  const from = (input.from || 'KOSASIH (Founder · Node 001)').trim().slice(0, 120);
+  const to = (input.to || 'Citizen Ahmad · Cijoho 001').trim().slice(0, 120);
+  const amountGcu = Math.max(0.01, Math.min(1_000_000, Number(input.amountGcu) || 0.1));
+  const issuedAt = new Date().toISOString();
+  const payload = `${from}|${to}|${amountGcu}|${issuedAt}`;
+  const proof = quantumSingleton.computeZkStarkProof(payload);
+  const txHash = `0xGCU_${proof.commitment.slice(2, 16)}`;
+
+  verifiedProofRegistry.set(proof.starkProof, {
+    payload,
+    commitment: proof.commitment,
+    merkleRoot: proof.merkleRoot,
+    starkProof: proof.starkProof,
+    issuedAt,
+  });
+
+  const receipt = {
+    txHash,
+    from,
+    to,
+    amountGcu: Number(amountGcu.toFixed(4)),
+    finalityMs: Number((0.42 + (crypto.randomBytes(1)[0] / 255) * 0.36).toFixed(2)),
+    zkProof: proof.starkProof,
+    commitment: proof.commitment,
+    merkleRoot: proof.merkleRoot,
+    bitsOfSecurity: proof.bitsOfSecurity,
+    timestamp: new Date().toLocaleTimeString(),
+    village: 'CIJOHO 001',
+  };
+
+  serverChronicles.unshift({
+    id: `chr-${Date.now()}`,
+    timestamp: receipt.timestamp,
+    layer: 'money',
+    title: `Sent ${receipt.amountGcu} GCU to ${to}`,
+    detail: `Settled in ${receipt.finalityMs} ms via VoidTime Compute with SHA3-512 ZK-STARK proof.`,
+    hash: receipt.txHash,
+    author: from,
+  });
+  if (serverChronicles.length > 50) serverChronicles.pop();
+
+  return receipt;
+}
+
+export function verifyQuantumProofPayload(input: { starkProof?: string; payload?: string }) {
+  const rawProof = (input.starkProof || '').trim();
+  if (rawProof && verifiedProofRegistry.has(rawProof)) {
+    const rec = verifiedProofRegistry.get(rawProof)!;
+    return {
+      verified: true,
+      registry_match: true,
+      stark_proof: rec.starkProof,
+      commitment: rec.commitment,
+      merkle_root: rec.merkleRoot,
+      bits_of_security: 256,
+      issued_at: rec.issuedAt,
+      protocol: 'AEGIS Layer 03 · ZK-STARK SHA3-512',
+    };
+  }
+
+  const probeText = (input.payload || rawProof || 'Cijoho-001-Genesis').trim().slice(0, 240);
+  const computed = quantumSingleton.computeZkStarkProof(probeText);
+  const formatValid = !rawProof || /^ZK-STARK:[A-F0-9]{16,32}$/i.test(rawProof);
+  return {
+    verified: formatValid && computed.verified,
+    registry_match: false,
+    stark_proof: rawProof || computed.starkProof,
+    commitment: computed.commitment,
+    merkle_root: computed.merkleRoot,
+    bits_of_security: computed.bitsOfSecurity,
+    protocol: 'AEGIS Layer 03 · ZK-STARK SHA3-512 Deterministic Check',
+  };
+}
+
+export function runAegisAuditPayload(threatVector = 'Shor-4096 Quantum Key Decryption Probe') {
+  const cleanThreat = threatVector.trim().slice(0, 200) || 'Generic Anomaly Probe';
+  return agiSingleton.auditAnomaly(cleanThreat);
+}
+
+export function getChroniclesPayload() {
+  const hashAcc = serverChronicles
+    .map((c) => c.hash)
+    .join('|');
+  const merkleRoot = `0xHOLOMERKLE-${crypto.createHash('sha256').update(hashAcc).digest('hex').slice(0, 12).toUpperCase()}`;
+  return {
+    project: 'Galactic-Currency AKASHA',
+    merkle_root: merkleRoot,
+    count: serverChronicles.length,
+    chronicles: serverChronicles,
+  };
+}
+
+export function addChroniclePayload(input: { title?: string; detail?: string; author?: string; layer?: ChronicleEvent['layer'] }) {
+  const title = (input.title || '').trim().slice(0, 140);
+  const detail = (input.detail || '').trim().slice(0, 500);
+  if (!title || !detail) {
+    return { status: 400, body: { error: 'Both title and detail are required.' } };
+  }
+  const author = (input.author || 'KOSASIH · Node 001').trim().slice(0, 100);
+  const holoHash = `0xAKASHA_${crypto.createHash('sha256').update(`${title}:${detail}:${Date.now()}`).digest('hex').slice(0, 14).toUpperCase()}`;
+  const entry: ChronicleEvent = {
+    id: `chr-${Date.now()}`,
+    timestamp: new Date().toLocaleTimeString(),
+    layer: input.layer || 'soul',
+    title,
+    detail,
+    hash: holoHash,
+    author,
+  };
+  serverChronicles.unshift(entry);
+  if (serverChronicles.length > 50) serverChronicles.pop();
+  return { status: 201, body: entry };
 }

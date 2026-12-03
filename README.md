@@ -61,7 +61,14 @@ Galactic-Currency/
 │   ├── agi/
 │   │   ├── status.ts                   # GET /api/agi/status
 │   │   └── optimise.ts                 # POST /api/agi/optimise
-│   ├── quantum/status.ts               # GET /api/quantum/status
+│   ├── quantum/
+│   │   ├── status.ts                   # GET /api/quantum/status
+│   │   └── verify.ts                   # POST /api/quantum/verify
+│   ├── tx/
+│   │   └── send.ts                     # POST /api/tx/send (ZK-STARK + SHA3-512)
+│   ├── aegis/
+│   │   └── audit.ts                    # POST /api/aegis/audit (6-layer threat scan)
+│   ├── chronicles.ts                   # GET & POST /api/chronicles (AKASHA ledger)
 │   ├── consensus/status.ts             # GET /api/consensus/status
 │   ├── blockchain/status.ts            # GET /api/blockchain/status
 │   └── market/
@@ -166,6 +173,11 @@ npm run dev
 | `GET /api/agi/status` | AGI Nexus health & consciousness level |
 | `POST /api/agi/optimise` | Execute AGI recursive self-optimisation cycles |
 | `GET /api/quantum/status` | Quantum-AI Bridge status (`1024` qubits & CHSH parameter) |
+| `POST /api/quantum/verify` | Verify ZK-STARK proof & SHA3-512 Merkle commitment |
+| `POST /api/tx/send` | Execute Sub-Millisecond VoidTime GCU transfer with ZK-STARK receipt |
+| `POST /api/aegis/audit` | Run 6-layer AEGIS security & AGI anomaly audit |
+| `GET /api/chronicles` | Query AKASHA HoloMemory civilization chronicles |
+| `POST /api/chronicles` | Seal a new chronicle entry into AKASHA HoloMemory |
 | `GET /api/consensus/status` | Neural Consensus network status |
 | `GET /api/market/forecast` | AGI-powered multi-horizon trajectory & Sharpe forecast |
 | `GET /api/market/live` | Live CoinGecko-anchored prices (5-minute server cache, no API key) |

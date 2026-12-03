@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { FileCode2, Hourglass, Lock, Shield, ShieldCheck } from 'lucide-react';
-import type { WarisLock } from '../lib/types.ts';
+import { CheckCircle2, FileCode2, Hourglass, Lock, Shield, ShieldCheck, Vote } from 'lucide-react';
+import type { GovernanceProposal, ProofReceipt, WarisLock } from '../lib/types.ts';
 
 interface PrimeLawViewProps {
   warisLocks: WarisLock[];
+  proposals: GovernanceProposal[];
+  omniVotingPower: number;
+  latestReceipt: ProofReceipt | null;
   onCreateWarisLock: (beneficiary: string, amountTemporal: number, lockYears: number) => void;
+  onVoteProposal: (proposalId: string, vote: 'FOR' | 'AGAINST') => void;
 }
 
 const AEGIS_LAYERS = [
@@ -55,7 +59,11 @@ const THREAT_VECTORS = [
 
 export const PrimeLawView: React.FC<PrimeLawViewProps> = ({
   warisLocks,
+  proposals,
+  omniVotingPower,
+  latestReceipt,
   onCreateWarisLock,
+  onVoteProposal,
 }) => {
   const [beneficiary, setBeneficiary] = useState('Ananda · Cijoho Child Trust');
   const [amount, setAmount] = useState('100');
@@ -63,11 +71,22 @@ export const PrimeLawView: React.FC<PrimeLawViewProps> = ({
   const [simulateYearOffset, setSimulateYearOffset] = useState(0);
 
   const [selectedThreat, setSelectedThreat] = useState(THREAT_VECTORS[0]);
+  const [auditing, setAuditing] = useState(false);
   const [auditReport, setAuditReport] = useState<{
-    threat: string;
-    blockedBy: string;
+    threatVector: string;
+    defenseLayer: string;
     latencyMs: number;
-    hash: string;
+    auditHash: string;
+    confidencePct: number;
+  } | null>(null);
+
+  const [proofInput, setProofInput] = useState('');
+  const [proofResult, setProofResult] = useState<{
+    verified: boolean;
+    registry_match: boolean;
+    commitment: string;
+    merkle_root: string;
+    protocol: string;
   } | null>(null);
 
   const [chainInfo, setChainInfo] = useState<{
@@ -85,6 +104,12 @@ export const PrimeLawView: React.FC<PrimeLawViewProps> = ({
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (latestReceipt?.zkProof) {
+      setProofInput(latestReceipt.zkProof);
+    }
+  }, [latestReceipt]);
+
   const handleLockSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const val = Number(amount);
@@ -92,21 +117,33 @@ export const PrimeLawView: React.FC<PrimeLawViewProps> = ({
     onCreateWarisLock(beneficiary.trim(), val, lockYears);
   };
 
-  const runThreatDrill = () => {
-    const blockedBy = selectedThreat.includes('Shor')
-      ? 'Layer 01 · CRYSTALS-Kyber-1024 + Dilithium'
-      : selectedThreat.includes('QKD')
-        ? 'Layer 05 · QKD Bell-State CHSH Detector'
-        : selectedThreat.includes('ZK-STARK')
-          ? 'Layer 03 · ZK-STARK Algebraic Soundness Gate'
-          : 'Layer 02 + 06 · Homomorphic Isolation & Neural Firewall';
-    const hash = Math.random().toString(16).slice(2, 14).toUpperCase();
-    setAuditReport({
-      threat: selectedThreat,
-      blockedBy,
-      latencyMs: Number((0.24 + Math.random() * 0.25).toFixed(2)),
-      hash: `AEGIS-${hash}`,
+  const runThreatDrill = async () => {
+    setAuditing(true);
+    try {
+      const res = await fetch('/api/aegis/audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ threatVector: selectedThreat }),
+      });
+      const data = await res.json();
+      setAuditReport(data);
+    } finally {
+      setAuditing(false);
+    }
+  };
+
+  const handleVerifyProof = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch('/api/quantum/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        starkProof: proofInput.trim(),
+        payload: proofInput.trim() || 'Cijoho-001-Genesis',
+      }),
     });
+    const data = await res.json();
+    setProofResult(data);
   };
 
   const currentSimYear = new Date().getFullYear() + simulateYearOffset;
@@ -115,7 +152,7 @@ export const PrimeLawView: React.FC<PrimeLawViewProps> = ({
     <div className="space-y-6">
       <div className="p-5 sm:p-6 bg-[#0B0C10] border border-[#00F0FF]/30 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
-          <p className="font-mono text-xs text-[#00F0FF]">05 · GALACTIC LAW — AEGIS + WARIS</p>
+          <p className="font-mono text-xs text-[#00F0FF]">05 · GALACTIC LAW — AEGIS + WARIS + $OMNI GOVERNANCE</p>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#F4F4F6] text-balance">
             6-Layer AEGIS Post-Quantum Security &amp; 10-Year WARIS Inheritance
           </h1>
@@ -133,12 +170,13 @@ export const PrimeLawView: React.FC<PrimeLawViewProps> = ({
         )}
       </div>
 
+      {/* 6-Layer AEGIS + Server Neural Firewall Audit */}
       <div className="p-5 bg-[#0B0C10] border border-white/10 rounded-xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Shield className="w-5 h-5 text-[#00F0FF]" />
             <h2 className="font-display text-lg font-semibold text-[#F4F4F6]">
-              AEGIS Security — 6 Mandatory Defense Layers
+              AEGIS Security — 6 Mandatory Defense Layers (POST /api/aegis/audit)
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -153,10 +191,11 @@ export const PrimeLawView: React.FC<PrimeLawViewProps> = ({
             </select>
             <button
               type="button"
+              disabled={auditing}
               onClick={runThreatDrill}
               className="px-3 py-1.5 text-xs font-semibold bg-[#00F0FF] text-[#050505] rounded-lg hover:bg-[#00F0FF]/90 whitespace-nowrap"
             >
-              Simulate Attack Drill
+              {auditing ? 'Auditing...' : 'Run AEGIS Audit'}
             </button>
           </div>
         </div>
@@ -165,9 +204,9 @@ export const PrimeLawView: React.FC<PrimeLawViewProps> = ({
           <div className="p-3 bg-[#050505] border border-[#00E5A0]/40 rounded-lg font-mono text-xs flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[#00E5A0]">
               <ShieldCheck className="w-4 h-4" />
-              NEUTRALIZED in {auditReport.latencyMs} ms by {auditReport.blockedBy}
+              NEUTRALIZED ({auditReport.confidencePct}%) in {auditReport.latencyMs} ms by {auditReport.defenseLayer}
             </span>
-            <span className="text-[#9CA3AF]">Audit Hash: {auditReport.hash}</span>
+            <span className="text-[#9CA3AF]">Audit Hash: {auditReport.auditHash}</span>
           </div>
         )}
 
@@ -186,6 +225,7 @@ export const PrimeLawView: React.FC<PrimeLawViewProps> = ({
         </div>
       </div>
 
+      {/* ZK-STARK Verifier + WARIS + OmniGenesis Governance */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-7 p-5 bg-[#0B0C10] border border-white/10 rounded-xl space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -272,27 +312,131 @@ export const PrimeLawView: React.FC<PrimeLawViewProps> = ({
           </div>
         </div>
 
-        <div className="lg:col-span-5 p-5 bg-[#0B0C10] border border-white/10 rounded-xl space-y-4">
+        <div className="lg:col-span-5 space-y-4">
+          {/* Server ZK-STARK Proof Verifier */}
+          <div className="p-5 bg-[#0B0C10] border border-white/10 rounded-xl space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#00E5A0]" />
+                <h2 className="font-display text-base font-semibold text-[#F4F4F6]">
+                  ZK-STARK Proof Verifier
+                </h2>
+              </div>
+              <span className="font-mono text-[11px] text-[#00F0FF]">POST /api/quantum/verify</span>
+            </div>
+            <form onSubmit={handleVerifyProof} className="flex gap-2">
+              <input
+                type="text"
+                value={proofInput}
+                onChange={(e) => setProofInput(e.target.value)}
+                placeholder="Paste ZK-STARK:... or transaction payload"
+                className="flex-1 min-w-0 px-3 py-2 bg-[#050505] border border-white/15 rounded-lg font-mono text-xs text-[#F4F4F6]"
+              />
+              <button
+                type="submit"
+                className="px-3 py-2 text-xs font-semibold bg-[#00E5A0] text-[#050505] rounded-lg hover:bg-[#00E5A0]/90 whitespace-nowrap"
+              >
+                Verify
+              </button>
+            </form>
+            {proofResult && (
+              <div className="p-3 bg-[#050505] border border-[#00E5A0]/35 rounded-lg font-mono text-[11px] space-y-1">
+                <p className={proofResult.verified ? 'text-[#00E5A0]' : 'text-[#FF2D55]'}>
+                  {proofResult.verified ? 'VALID 256-BIT SHA3-512 PROOF' : 'UNVERIFIED FORMAT'}{' '}
+                  {proofResult.registry_match ? '(Live Server Ledger Match)' : '(Deterministic Proof Check)'}
+                </p>
+                <p className="text-[#9CA3AF] truncate">Commitment: {proofResult.commitment}</p>
+                <p className="text-[#00F0FF] truncate">Merkle Root: {proofResult.merkle_root}</p>
+              </div>
+            )}
+          </div>
+
+          <div className="p-5 bg-[#0B0C10] border border-white/10 rounded-xl space-y-3">
+            <div className="flex items-center gap-2">
+              <FileCode2 className="w-5 h-5 text-[#00E5A0]" />
+              <h2 className="font-display text-base font-semibold text-[#F4F4F6]">
+                EtherBio Symbiont &amp; Multi-Civ Bridge
+              </h2>
+            </div>
+            <div className="p-3.5 bg-[#050505] border border-white/10 rounded-xl font-mono text-xs space-y-1.5 text-[#D1D5DB]">
+              <p className="text-[#00E5A0]">contract EtherBioWarisSymbiont &#123;</p>
+              <p className="pl-3 text-[#9CA3AF]">require(block.year &gt;= lockYear + {lockYears});</p>
+              <p className="pl-3 text-[#9CA3AF]">require(qalb.familySafe == true);</p>
+              <p className="pl-3 text-[#00F0FF]">aegis.verifyZKStark(proof);</p>
+              <p className="pl-3 text-[#FFD700]">bridge.routeTo(&quot;Cijoho-001&quot;, &quot;Arcturus&quot;);</p>
+              <p className="text-[#00E5A0]">&#125;</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* OmniGenesis $OMNI / $OGEN Governance Proposals */}
+      <div className="p-5 bg-[#0B0C10] border border-white/10 rounded-xl space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <FileCode2 className="w-5 h-5 text-[#00E5A0]" />
+            <Vote className="w-5 h-5 text-[#8B5CF6]" />
             <h2 className="font-display text-lg font-semibold text-[#F4F4F6]">
-              EtherBio Symbiont &amp; Multi-Civ Bridge
+              OmniGenesis Governance ($OMNI + $OGEN Multi-Civilization Voting)
             </h2>
           </div>
-          <p className="text-xs text-[#D1D5DB] leading-relaxed">
-            Living smart contracts adapt to ecological harvests, family safety, and inter-civilization treaties instead of freezing as rigid immutable bugs.
-          </p>
-          <div className="p-4 bg-[#050505] border border-white/10 rounded-xl font-mono text-xs space-y-2 text-[#D1D5DB]">
-            <p className="text-[#00E5A0]">contract EtherBioWarisSymbiont &#123;</p>
-            <p className="pl-3 text-[#9CA3AF]">require(block.year &gt;= lockYear + {lockYears});</p>
-            <p className="pl-3 text-[#9CA3AF]">require(qalb.familySafe == true);</p>
-            <p className="pl-3 text-[#00F0FF]">aegis.verifyZKStark(proof);</p>
-            <p className="pl-3 text-[#FFD700]">bridge.routeTo(&quot;Cijoho-001&quot;, &quot;Arcturus&quot;);</p>
-            <p className="text-[#00E5A0]">&#125;</p>
-          </div>
-          <div className="p-3 bg-[#050505] border border-white/10 rounded-lg text-xs text-[#9CA3AF]">
-            Zero-Trust Security · No private keys or wallet secrets stored in client or server code. Simulation mode verified.
-          </div>
+          <span className="font-mono text-xs text-[#FFD700] tabular-nums">
+            Your Voting Power: {omniVotingPower.toLocaleString('en-US')} ($OMNI + $OGEN)
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {proposals.map((prop) => {
+            const totalVotes = prop.votesFor + prop.votesAgainst;
+            const forPct = totalVotes > 0 ? Math.round((prop.votesFor / totalVotes) * 100) : 50;
+            return (
+              <div key={prop.id} className="p-4 bg-[#050505] border border-white/10 rounded-xl flex flex-col justify-between gap-3">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between font-mono text-[11px]">
+                    <span className="text-[#8B5CF6]">{prop.id} · {prop.category}</span>
+                    <span className="text-[#00E5A0] tabular-nums">Quorum {prop.quorumPct}%</span>
+                  </div>
+                  <p className="text-sm font-medium text-[#F4F4F6] leading-snug">{prop.title}</p>
+                  <p className="font-mono text-[11px] text-[#9CA3AF]">{prop.royaltyAllocation}</p>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full bg-[#00E5A0]" style={{ width: `${forPct}%` }} />
+                  </div>
+                  <div className="flex justify-between font-mono text-[11px] text-[#9CA3AF] tabular-nums">
+                    <span>FOR: {prop.votesFor.toLocaleString('en-US')} ({forPct}%)</span>
+                    <span>AGAINST: {prop.votesAgainst.toLocaleString('en-US')}</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={Boolean(prop.userVoted)}
+                      onClick={() => onVoteProposal(prop.id, 'FOR')}
+                      className={`flex-1 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
+                        prop.userVoted === 'FOR'
+                          ? 'bg-[#00E5A0]/20 border-[#00E5A0] text-[#00E5A0]'
+                          : 'border-[#00E5A0]/40 text-[#00E5A0] hover:bg-[#00E5A0]/15 disabled:opacity-40'
+                      }`}
+                    >
+                      {prop.userVoted === 'FOR' ? 'Voted FOR' : 'Vote FOR'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={Boolean(prop.userVoted)}
+                      onClick={() => onVoteProposal(prop.id, 'AGAINST')}
+                      className={`flex-1 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
+                        prop.userVoted === 'AGAINST'
+                          ? 'bg-[#FF2D55]/20 border-[#FF2D55] text-[#FF2D55]'
+                          : 'border-white/15 text-[#9CA3AF] hover:text-[#FF2D55] disabled:opacity-40'
+                      }`}
+                    >
+                      {prop.userVoted === 'AGAINST' ? 'Voted AGAINST' : 'Vote AGAINST'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

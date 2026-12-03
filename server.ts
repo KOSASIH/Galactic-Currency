@@ -2,9 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express, { Request, Response } from 'express';
 import {
+  addChroniclePayload,
+  executeTxSendPayload,
   getAgiStatusPayload,
   getArbitragePayload,
   getBlockchainStatusPayload,
+  getChroniclesPayload,
   getConsensusStatusPayload,
   getCurrenciesPayload,
   getHealthPayload,
@@ -12,7 +15,9 @@ import {
   getMarketForecastPayload,
   getOverviewPayload,
   getQuantumStatusPayload,
+  runAegisAuditPayload,
   runAgiOptimisePayload,
+  verifyQuantumProofPayload,
 } from './src/lib/primeApiData.ts';
 
 async function startServer() {
@@ -72,6 +77,33 @@ async function startServer() {
 
   app.get('/api/quantum/status', (_req: Request, res: Response) => {
     res.json(getQuantumStatusPayload());
+  });
+
+  app.all('/api/quantum/verify', (req: Request, res: Response) => {
+    const starkProof = (req.body?.starkProof ?? req.query.starkProof) as string | undefined;
+    const payload = (req.body?.payload ?? req.query.payload) as string | undefined;
+    res.json(verifyQuantumProofPayload({ starkProof, payload }));
+  });
+
+  app.all('/api/tx/send', (req: Request, res: Response) => {
+    const from = (req.body?.from ?? req.query.from) as string | undefined;
+    const to = (req.body?.to ?? req.query.to) as string | undefined;
+    const amountGcu = Number(req.body?.amountGcu ?? req.query.amountGcu ?? 0.1);
+    res.json(executeTxSendPayload({ from, to, amountGcu }));
+  });
+
+  app.all('/api/aegis/audit', (req: Request, res: Response) => {
+    const threatVector = (req.body?.threatVector ?? req.query.threatVector) as string | undefined;
+    res.json(runAegisAuditPayload(threatVector));
+  });
+
+  app.get('/api/chronicles', (_req: Request, res: Response) => {
+    res.json(getChroniclesPayload());
+  });
+
+  app.post('/api/chronicles', (req: Request, res: Response) => {
+    const result = addChroniclePayload(req.body || {});
+    res.status(result.status).json(result.body);
   });
 
   app.get('/api/consensus/status', (_req: Request, res: Response) => {

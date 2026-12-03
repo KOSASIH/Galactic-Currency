@@ -73,6 +73,8 @@ export interface ProofReceipt {
   amountGcu: number;
   finalityMs: number;
   zkProof: string;
+  commitment?: string;
+  merkleRoot?: string;
   timestamp: string;
   village: string;
 }
@@ -103,4 +105,15 @@ export interface HarmonyAxes {
   law: number;
   soul: number;
   network: number;
+}
+
+export interface GovernanceProposal {
+  id: string;
+  title: string;
+  category: string;
+  votesFor: number;
+  votesAgainst: number;
+  quorumPct: number;
+  royaltyAllocation: string;
+  userVoted?: 'FOR' | 'AGAINST';
 }

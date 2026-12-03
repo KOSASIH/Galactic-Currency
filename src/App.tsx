@@ -32,6 +32,7 @@ import { TRANSLATIONS } from './lib/i18n.ts';
 import type {
   ChronicleEvent,
   CurhatEntry,
+  GovernanceProposal,
   HarmonyAxes,
   Language,
   LayerId,
@@ -40,7 +41,7 @@ import type {
   WarisLock,
 } from './lib/types.ts';
 
-const STORAGE_KEY = 'gc_civilization_state_v5';
+const STORAGE_KEY = 'gc_civilization_state_v6';
 
 const DEFAULT_HARMONY: HarmonyAxes = {
   economy: 96,
@@ -50,6 +51,19 @@ const DEFAULT_HARMONY: HarmonyAxes = {
   law: 97,
   soul: 93,
   network: 93,
+};
+
+const DEFAULT_HOLDINGS: Record<string, number> = {
+  GCU: 10158.3,
+  CIJOHO: 120,
+  BERAS: 50,
+  SOLAR: 250,
+  QALB: 12,
+  ARC: 12.5,
+  OMNI: 25,
+  OGEN: 40,
+  ANF: 80,
+  WARIS: 500,
 };
 
 const INITIAL_CHRONICLES: ChronicleEvent[] = [
@@ -96,24 +110,55 @@ const INITIAL_CURHAT: CurhatEntry[] = [
   },
 ];
 
+const INITIAL_PROPOSALS: GovernanceProposal[] = [
+  {
+    id: 'OIP-01',
+    title: 'Allocate 20% Q4 Royalties to Cijoho 001 Solar Microgrid Expansion',
+    category: 'Tani Langit & Ecology',
+    votesFor: 18420,
+    votesAgainst: 310,
+    quorumPct: 92,
+    royaltyAllocation: '20% $OMNI / $OGEN Pool',
+  },
+  {
+    id: 'OIP-02',
+    title: 'Open Zero-Fee Nusantara ↔ Arcturian GCU Liquidity Corridor',
+    category: 'Multi-Civilization Bridge',
+    votesFor: 14950,
+    votesAgainst: 680,
+    quorumPct: 84,
+    royaltyAllocation: 'Cross-Galaxy DEX Route',
+  },
+  {
+    id: 'OIP-03',
+    title: 'Endow 10,000 WARIS Temporal Coins for Rural Science Fellowships',
+    category: 'WARIS & Education',
+    votesFor: 21100,
+    votesAgainst: 195,
+    quorumPct: 95,
+    royaltyAllocation: '10-Year Time-Locked Trust',
+  },
+];
+
 const ROLES: Role[] = ['Galactic Citizen', 'Founder', 'Builder', 'Guardian'];
 const LANGS: Language[] = ['EN', 'ID', 'SU'];
 
 interface PersistedState {
   lang?: Language;
   role?: Role;
-  gcuBalance?: number;
+  holdings?: Record<string, number>;
   galacticScore?: number;
   bankDebt?: number;
   heartScore?: number;
-  qalbTokens?: number;
   berasKg?: number;
   solarKwh?: number;
+  royaltyClaimableGcu?: number;
   familySafe?: boolean;
   harmonyAxes?: HarmonyAxes;
   chronicles?: ChronicleEvent[];
   warisLocks?: WarisLock[];
   curhatList?: CurhatEntry[];
+  proposals?: GovernanceProposal[];
 }
 
 function loadSavedState(): PersistedState {
@@ -137,14 +182,14 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [brainTargetSymbol, setBrainTargetSymbol] = useState('GCU');
 
-  // Live Persistent Civilization State
-  const [gcuBalance, setGcuBalance] = useState<number>(saved.gcuBalance ?? 10158.3);
+  // Multi-Asset Portfolio & Civilization State
+  const [holdings, setHoldings] = useState<Record<string, number>>(saved.holdings ?? DEFAULT_HOLDINGS);
   const [galacticScore, setGalacticScore] = useState<number>(saved.galacticScore ?? 9856);
   const [bankDebt, setBankDebt] = useState<number>(saved.bankDebt ?? 0);
   const [heartScore, setHeartScore] = useState<number>(saved.heartScore ?? 85);
-  const [qalbTokens, setQalbTokens] = useState<number>(saved.qalbTokens ?? 12.0);
   const [berasKg, setBerasKg] = useState<number>(saved.berasKg ?? 50000);
   const [solarKwh, setSolarKwh] = useState<number>(saved.solarKwh ?? 132075);
+  const [royaltyClaimableGcu, setRoyaltyClaimableGcu] = useState<number>(saved.royaltyClaimableGcu ?? 48.25);
   const [familySafe, setFamilySafe] = useState<boolean>(saved.familySafe ?? true);
   const [citizensOnline, setCitizensOnline] = useState<number>(100003160);
   const [harmonyAxes, setHarmonyAxes] = useState<HarmonyAxes>(saved.harmonyAxes ?? DEFAULT_HARMONY);
@@ -161,27 +206,31 @@ export function App() {
   const [chronicles, setChronicles] = useState<ChronicleEvent[]>(saved.chronicles ?? INITIAL_CHRONICLES);
   const [warisLocks, setWarisLocks] = useState<WarisLock[]>(saved.warisLocks ?? INITIAL_WARIS);
   const [curhatList, setCurhatList] = useState<CurhatEntry[]>(saved.curhatList ?? INITIAL_CURHAT);
+  const [proposals, setProposals] = useState<GovernanceProposal[]>(saved.proposals ?? INITIAL_PROPOSALS);
 
+  const gcuBalance = holdings.GCU ?? 0;
+  const qalbTokens = holdings.QALB ?? 0;
   const t = TRANSLATIONS[lang];
 
-  // Persist changes locally for instant resume
+  // Persist changes locally
   useEffect(() => {
     try {
       const payload: PersistedState = {
         lang,
         role,
-        gcuBalance,
+        holdings,
         galacticScore,
         bankDebt,
         heartScore,
-        qalbTokens,
         berasKg,
         solarKwh,
+        royaltyClaimableGcu,
         familySafe,
         harmonyAxes,
         chronicles: chronicles.slice(0, 40),
         warisLocks: warisLocks.slice(0, 20),
         curhatList: curhatList.slice(0, 20),
+        proposals,
       };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
@@ -190,21 +239,22 @@ export function App() {
   }, [
     lang,
     role,
-    gcuBalance,
+    holdings,
     galacticScore,
     bankDebt,
     heartScore,
-    qalbTokens,
     berasKg,
     solarKwh,
+    royaltyClaimableGcu,
     familySafe,
     harmonyAxes,
     chronicles,
     warisLocks,
     curhatList,
+    proposals,
   ]);
 
-  // Global Ctrl+K / Cmd+K shortcut for Command Palette
+  // Global Ctrl+K / Cmd+K shortcut
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -212,6 +262,8 @@ export function App() {
         setPaletteOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
         setPaletteOpen(false);
+        setSendModalOpen(false);
+        setPublishModalOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -228,10 +280,18 @@ export function App() {
   const makeShortHash = (prefix: string) =>
     `${prefix}${Math.random().toString(16).slice(2, 10).toUpperCase()}...${Date.now().toString(16).slice(-4).toUpperCase()}`;
 
-  const handleSendGcu = (to: string, amountGcu: number): ProofReceipt => {
-    const receipt: ProofReceipt = {
+  const updateHolding = (symbol: string, delta: number) => {
+    setHoldings((prev) => {
+      const nextVal = Math.max(0, Number(((prev[symbol] ?? 0) + delta).toFixed(4)));
+      return { ...prev, [symbol]: nextVal };
+    });
+  };
+
+  const handleSendGcu = async (to: string, amountGcu: number): Promise<ProofReceipt> => {
+    const fromLabel = `KOSASIH (${role} · Node 001)`;
+    let receipt: ProofReceipt = {
       txHash: makeShortHash('0xGCU_'),
-      from: `KOSASIH (${role} · Node 001)`,
+      from: fromLabel,
       to,
       amountGcu,
       finalityMs: Number((0.4 + Math.random() * 0.45).toFixed(2)),
@@ -239,7 +299,24 @@ export function App() {
       timestamp: new Date().toLocaleTimeString(),
       village: 'CIJOHO 001',
     };
-    setGcuBalance((prev) => Math.max(0, Number((prev - amountGcu).toFixed(2))));
+
+    try {
+      const res = await fetch('/api/tx/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: fromLabel, to, amountGcu }),
+      });
+      if (res.ok) {
+        const serverReceipt = (await res.json()) as ProofReceipt;
+        if (serverReceipt.txHash && serverReceipt.zkProof) {
+          receipt = serverReceipt;
+        }
+      }
+    } catch {
+      // Fallback receipt stays active offline
+    }
+
+    updateHolding('GCU', -amountGcu);
     setGalacticScore((prev) => prev + 2);
     setLastReceipt(receipt);
     setChronicles((prev) => [
@@ -248,9 +325,9 @@ export function App() {
         timestamp: receipt.timestamp,
         layer: 'money',
         title: `Sent ${amountGcu} GCU to ${to}`,
-        detail: `Settled in ${receipt.finalityMs} ms via VoidTime Compute with ZK-STARK proof.`,
+        detail: `Settled in ${receipt.finalityMs} ms via VoidTime Compute with SHA3-512 ZK-STARK proof.`,
         hash: receipt.txHash,
-        author: `KOSASIH (${role})`,
+        author: fromLabel,
       },
       ...prev,
     ]);
@@ -258,7 +335,7 @@ export function App() {
   };
 
   const handleBorrowGcu = (amountGcu: number) => {
-    setGcuBalance((prev) => Number((prev + amountGcu).toFixed(2)));
+    updateHolding('GCU', amountGcu);
     setBankDebt((prev) => Number((prev + amountGcu).toFixed(2)));
     setChronicles((prev) => [
       {
@@ -275,7 +352,7 @@ export function App() {
   };
 
   const handleRepayGcu = (amountGcu: number) => {
-    setGcuBalance((prev) => Math.max(0, Number((prev - amountGcu).toFixed(2))));
+    updateHolding('GCU', -amountGcu);
     setBankDebt((prev) => Math.max(0, Number((prev - amountGcu).toFixed(2))));
     setGalacticScore((prev) => prev + 5);
     setChronicles((prev) => [
@@ -294,12 +371,11 @@ export function App() {
 
   const handleSwapToken = (fromSym: string, toSym: string, amountFrom: number, rate: number) => {
     const received = Number((amountFrom * rate).toFixed(4));
-    if (fromSym === 'GCU') {
-      setGcuBalance((prev) => Math.max(0, Number((prev - amountFrom).toFixed(2))));
-    } else if (toSym === 'GCU') {
-      setGcuBalance((prev) => Number((prev + received).toFixed(2)));
-    }
-    if (toSym === 'QALB') setQalbTokens((prev) => Number((prev + received).toFixed(2)));
+    setHoldings((prev) => ({
+      ...prev,
+      [fromSym]: Math.max(0, Number(((prev[fromSym] ?? 0) - amountFrom).toFixed(4))),
+      [toSym]: Number(((prev[toSym] ?? 0) + received).toFixed(4)),
+    }));
     setGalacticScore((prev) => prev + 1);
     setChronicles((prev) => [
       {
@@ -315,8 +391,57 @@ export function App() {
     ]);
   };
 
+  const handleClaimRoyalties = () => {
+    if (royaltyClaimableGcu <= 0) return;
+    const claimed = royaltyClaimableGcu;
+    updateHolding('GCU', claimed);
+    setRoyaltyClaimableGcu(0);
+    setGalacticScore((prev) => prev + 3);
+    setChronicles((prev) => [
+      {
+        id: `chr-${Date.now()}`,
+        timestamp: new Date().toLocaleTimeString(),
+        layer: 'money',
+        title: `Claimed $OMNI / $OGEN Revenue Share: +${claimed.toFixed(2)} GCU`,
+        detail: `20% OmniGenesis innovation royalties distributed to $OMNI & $OGEN holders.`,
+        hash: makeShortHash('0xROYALTY_'),
+        author: 'OmniGenesis Treasury',
+      },
+      ...prev,
+    ]);
+  };
+
+  const handleVoteProposal = (proposalId: string, vote: 'FOR' | 'AGAINST') => {
+    const weight = Math.max(1, Math.round((holdings.OMNI ?? 0) + (holdings.OGEN ?? 0)));
+    setProposals((prev) =>
+      prev.map((p) => {
+        if (p.id !== proposalId || p.userVoted) return p;
+        return {
+          ...p,
+          votesFor: vote === 'FOR' ? p.votesFor + weight : p.votesFor,
+          votesAgainst: vote === 'AGAINST' ? p.votesAgainst + weight : p.votesAgainst,
+          quorumPct: Math.min(100, p.quorumPct + 1),
+          userVoted: vote,
+        };
+      })
+    );
+    setGalacticScore((prev) => prev + 5);
+    setChronicles((prev) => [
+      {
+        id: `chr-${Date.now()}`,
+        timestamp: new Date().toLocaleTimeString(),
+        layer: 'law',
+        title: `Governance Vote (${proposalId}: ${vote})`,
+        detail: `Cast ${weight} $OMNI+$OGEN voting weight via AEGIS Multi-Party Computation.`,
+        hash: makeShortHash('0xVOTE_'),
+        author: `KOSASIH (${role})`,
+      },
+      ...prev,
+    ]);
+  };
+
   const handleCaptureArbitrage = (gainGcu: number, route: string) => {
-    setGcuBalance((prev) => Number((prev + gainGcu).toFixed(2)));
+    updateHolding('GCU', gainGcu);
     setGalacticScore((prev) => prev + 3);
     setChronicles((prev) => [
       {
@@ -335,6 +460,11 @@ export function App() {
   const handleHarvestTower = (clusterName: string, berasGain: number, kwhGain: number) => {
     setBerasKg((prev) => prev + berasGain);
     setSolarKwh((prev) => prev + kwhGain);
+    setHoldings((prev) => ({
+      ...prev,
+      BERAS: Number(((prev.BERAS ?? 0) + berasGain * 0.1).toFixed(2)),
+      SOLAR: Number(((prev.SOLAR ?? 0) + kwhGain * 0.1).toFixed(2)),
+    }));
     setGalacticScore((prev) => prev + 4);
     setChronicles((prev) => [
       {
@@ -371,7 +501,7 @@ export function App() {
   }, []);
 
   const handleConvertHeartToQalb = () => {
-    setQalbTokens((prev) => Number((prev + 2).toFixed(1)));
+    updateHolding('QALB', 2);
     setGalacticScore((prev) => prev + 2);
     setChronicles((prev) => [
       {
@@ -387,8 +517,8 @@ export function App() {
     ]);
   };
 
-  const handleExecuteTelepathicIntent = (intentText: string) => {
-    handleSendGcu('Citizen Mother · Cijoho 001', 0.1);
+  const handleExecuteTelepathicIntent = async (intentText: string) => {
+    await handleSendGcu('Citizen Mother · Cijoho 001', 0.1);
     setChronicles((prev) => [
       {
         id: `chr-${Date.now()}`,
@@ -415,6 +545,7 @@ export function App() {
       txHash: makeShortHash('0xWARIS_'),
     };
     setWarisLocks((prev) => [newLock, ...prev]);
+    updateHolding('WARIS', amountTemporal);
     setGalacticScore((prev) => prev + 10);
     setChronicles((prev) => [
       {
@@ -430,20 +561,34 @@ export function App() {
     ]);
   };
 
-  const handlePublishChronicle = (title: string, detail: string) => {
+  const handlePublishChronicle = async (title: string, detail: string) => {
+    const author = `KOSASIH (${role} · Cijoho 001)`;
+    let entry: ChronicleEvent = {
+      id: `chr-${Date.now()}`,
+      timestamp: new Date().toLocaleTimeString(),
+      layer: 'soul',
+      title,
+      detail,
+      hash: makeShortHash('0xAKASHA_'),
+      author,
+    };
+
+    try {
+      const res = await fetch('/api/chronicles', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, detail, author, layer: 'soul' }),
+      });
+      if (res.ok) {
+        const created = (await res.json()) as ChronicleEvent;
+        if (created.hash) entry = created;
+      }
+    } catch {
+      // Offline fallback preserved
+    }
+
     setGalacticScore((prev) => prev + 12);
-    setChronicles((prev) => [
-      {
-        id: `chr-${Date.now()}`,
-        timestamp: new Date().toLocaleTimeString(),
-        layer: 'soul',
-        title,
-        detail,
-        hash: makeShortHash('0xAKASHA_'),
-        author: `KOSASIH (${role} · Cijoho 001)`,
-      },
-      ...prev,
-    ]);
+    setChronicles((prev) => [entry, ...prev]);
   };
 
   const handleExportSnapshot = () => {
@@ -452,14 +597,15 @@ export function App() {
       exportedAt: new Date().toISOString(),
       role,
       lang,
-      gcuBalance,
+      holdings,
       galacticScore,
       bankDebt,
       heartScore,
-      qalbTokens,
       berasKg,
       solarKwh,
+      royaltyClaimableGcu,
       harmonyAxes,
+      proposals,
       warisLocks,
       chronicles,
     };
@@ -476,18 +622,19 @@ export function App() {
     window.localStorage.removeItem(STORAGE_KEY);
     setLang('EN');
     setRole('Founder');
-    setGcuBalance(10158.3);
+    setHoldings(DEFAULT_HOLDINGS);
     setGalacticScore(9856);
     setBankDebt(0);
     setHeartScore(85);
-    setQalbTokens(12.0);
     setBerasKg(50000);
     setSolarKwh(132075);
+    setRoyaltyClaimableGcu(48.25);
     setFamilySafe(true);
     setHarmonyAxes(DEFAULT_HARMONY);
     setChronicles(INITIAL_CHRONICLES);
     setWarisLocks(INITIAL_WARIS);
     setCurhatList(INITIAL_CURHAT);
+    setProposals(INITIAL_PROPOSALS);
     setLastReceipt(null);
   };
 
@@ -697,6 +844,7 @@ export function App() {
               t={t}
               role={role}
               gcuBalance={gcuBalance}
+              holdings={holdings}
               galacticScore={galacticScore}
               heartScore={heartScore}
               familySafe={familySafe}
@@ -709,16 +857,19 @@ export function App() {
           )}
           {activeLayer === 'money' && (
             <PrimeMoneyView
+              holdings={holdings}
               gcuBalance={gcuBalance}
               galacticScore={galacticScore}
               bankDebt={bankDebt}
               berasKg={berasKg}
               solarKwh={solarKwh}
               qalbTokens={qalbTokens}
+              royaltyClaimableGcu={royaltyClaimableGcu}
               onSendGcu={handleSendGcu}
               onBorrowGcu={handleBorrowGcu}
               onRepayGcu={handleRepayGcu}
               onSwapToken={handleSwapToken}
+              onClaimRoyalties={handleClaimRoyalties}
               onInspectInBrain={(sym) => {
                 setBrainTargetSymbol(sym);
                 selectLayer('brain');
@@ -754,7 +905,14 @@ export function App() {
             />
           )}
           {activeLayer === 'law' && (
-            <PrimeLawView warisLocks={warisLocks} onCreateWarisLock={handleCreateWarisLock} />
+            <PrimeLawView
+              warisLocks={warisLocks}
+              proposals={proposals}
+              omniVotingPower={Math.round((holdings.OMNI ?? 0) + (holdings.OGEN ?? 0))}
+              latestReceipt={lastReceipt}
+              onCreateWarisLock={handleCreateWarisLock}
+              onVoteProposal={handleVoteProposal}
+            />
           )}
           {activeLayer === 'soul' && (
             <PrimeSoulView
@@ -879,11 +1037,11 @@ export function App() {
               </button>
             </div>
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 const amt = Number(quickAmount);
                 if (!quickRecipient.trim() || !Number.isFinite(amt) || amt <= 0 || amt > gcuBalance) return;
-                handleSendGcu(quickRecipient.trim(), amt);
+                await handleSendGcu(quickRecipient.trim(), amt);
               }}
               className="space-y-3"
             >
@@ -914,7 +1072,7 @@ export function App() {
                 type="submit"
                 className="w-full py-2.5 text-sm font-semibold bg-[#FFD700] text-[#050505] rounded-lg hover:bg-[#FFD700]/90"
               >
-                Confirm &amp; Generate Proof Receipt
+                Confirm &amp; Generate ZK-STARK Receipt
               </button>
             </form>
 
@@ -948,10 +1106,10 @@ export function App() {
               </button>
             </div>
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 if (!pubTitle.trim() || !pubDetail.trim()) return;
-                handlePublishChronicle(pubTitle.trim(), pubDetail.trim());
+                await handlePublishChronicle(pubTitle.trim(), pubDetail.trim());
                 setPubTitle('');
                 setPubDetail('');
                 setPublishModalOpen(false);

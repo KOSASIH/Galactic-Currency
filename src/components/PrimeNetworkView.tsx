@@ -18,12 +18,16 @@ const API_ENDPOINTS = [
   '/api/agi/status',
   '/api/agi/optimise',
   '/api/quantum/status',
+  '/api/quantum/verify',
   '/api/consensus/status',
   '/api/market/forecast?symbol=GCU',
   '/api/market/live',
   '/api/market/live?symbol=GCU',
   '/api/market/arbitrage',
   '/api/blockchain/status',
+  '/api/tx/send',
+  '/api/aegis/audit',
+  '/api/chronicles',
   '/api/health',
 ];
 

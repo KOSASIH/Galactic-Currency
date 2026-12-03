@@ -9,6 +9,7 @@ interface CommandCenterProps {
   t: TranslationBundle;
   role: Role;
   gcuBalance: number;
+  holdings?: Record<string, number>;
   galacticScore: number;
   heartScore: number;
   familySafe: boolean;
@@ -64,6 +65,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
   t,
   role,
   gcuBalance,
+  holdings,
   galacticScore,
   heartScore,
   familySafe,
@@ -73,6 +75,9 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
   onOpenSendGcu,
   onReplayGenesis,
 }) => {
+  const activeAssetCount = holdings
+    ? Object.values(holdings).filter((v) => v > 0).length
+    : 1;
   const circleHearts = Array.from({ length: 10 }, (_, i) => {
     const angle = (FULL_TURN * i) / 10 - QUARTER_TURN;
     return {
@@ -156,7 +161,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
           <p className="mt-1.5 font-mono text-xl sm:text-2xl font-semibold text-[#FFD700] tabular-nums">
             {gcuBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </p>
-          <p className="mt-1 text-xs text-[#9CA3AF]">GCU · Galactic Credit Unit</p>
+          <p className="mt-1 text-xs text-[#9CA3AF]">{activeAssetCount} Galactic Vault Assets</p>
         </button>
 
         <button
